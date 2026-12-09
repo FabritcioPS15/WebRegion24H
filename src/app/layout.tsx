@@ -4,20 +4,69 @@ import Providers from './providers';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
+const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+  : null;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: 'NOTICIAS 24H | Periodismo Independiente',
     template: '%s | NOTICIAS 24H',
   },
-  description: 'Periódico digital: noticias, podcasts y videos con foco regional.',
+  description:
+    'Periódico digital con noticias de última hora, reportajes, podcasts y videos con foco regional, nacional e internacional.',
+  keywords: [
+    'noticias',
+    'peru',
+    'region',
+    'nacionales',
+    'internacionales',
+    'economia',
+    'deportes',
+    'podcasts',
+    'videos',
+    'periodismo',
+  ],
+  authors: [{ name: 'NOTICIAS 24H', url: siteUrl }],
+  publisher: 'NOTICIAS 24H',
+  category: 'news',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  alternates: {
+    canonical: siteUrl,
+  },
   openGraph: {
     type: 'website',
     siteName: 'NOTICIAS 24H',
     url: siteUrl,
+    title: 'NOTICIAS 24H | Periodismo Independiente',
+    description:
+      'Noticias, podcasts y videos con foco regional. Cobertura de última hora, economía, deportes y cultura.',
+    locale: 'es_PE',
+    images: [
+      {
+        url: `${siteUrl}/android-chrome-512x512.png`,
+        width: 512,
+        height: 512,
+        alt: 'NOTICIAS 24H',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
+    title: 'NOTICIAS 24H | Periodismo Independiente',
+    description:
+      'Noticias, podcasts y videos con foco regional. Cobertura de última hora, economía, deportes y cultura.',
+    images: [`${siteUrl}/android-chrome-512x512.png`],
   },
   icons: {
     // primary icon (used by most browsers)
@@ -38,10 +87,43 @@ export const metadata: Metadata = {
   },
 };
 
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'NewsMediaOrganization',
+      '@id': `${siteUrl}/#organization`,
+      name: 'NOTICIAS 24H',
+      url: siteUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}/android-chrome-512x512.png`,
+      },
+      sameAs: [],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: siteUrl,
+      name: 'NOTICIAS 24H',
+      publisher: { '@id': `${siteUrl}/#organization` },
+      inLanguage: 'es-PE',
+    },
+  ],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
       <body>
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="preconnect" href="https://images.pexels.com" />
+        {supabaseOrigin && <link rel="preconnect" href={supabaseOrigin} />}
+        <link rel="dns-prefetch" href="https://www.youtube.com" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>

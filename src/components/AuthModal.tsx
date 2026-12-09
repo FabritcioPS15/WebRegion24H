@@ -1,6 +1,9 @@
-import { useState } from 'react';
-import { X, Lock, ShieldCheck } from 'lucide-react';
+'use client';
+
+import { FormEvent, useState } from 'react';
+import { X, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '../lib/supabase';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -9,27 +12,37 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setError('');
 
-    // Simple password check (in production, this should be more secure)
-    if (password === 'admin123') {
-      setTimeout(() => {
-        onSuccess();
-        setPassword('');
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (authError) {
+        setError(authError.message || 'Credenciales incorrectas');
         setIsLoading(false);
-        onClose();
-      }, 500);
-    } else {
-      setError('Contraseña incorrecta');
+        return;
+      }
+    } catch {
+      setError('No se pudo conectar con Supabase. Revisa la URL y la clave del proyecto.');
       setIsLoading(false);
+      return;
     }
+
+    setPassword('');
+    setIsLoading(false);
+    onSuccess();
+    onClose();
   };
 
   return (
@@ -70,6 +83,23 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
+              <div>
+                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3">
+                  Correo del Administrador
+                </label>
+                <div className="relative">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-6 py-5 bg-gray-50 border border-gray-200 focus:outline-none focus:border-brand transition-all font-black text-accent tracking-widest"
+                    placeholder="admin@tudominio.com"
+                    required
+                  />
+                  <Mail className="absolute right-5 top-5 h-5 w-5 text-gray-300" />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3">
                   Contraseña de Seguridad
@@ -121,11 +151,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                 </button>
               </div>
             </form>
-
-            <div className="mt-10 pt-6 border-t border-gray-50 text-center">
-              <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-2">Credenciales de Acceso Provisionales</p>
-              <code className="text-xs bg-gray-100 text-accent px-4 py-2 font-black border border-gray-200">admin123</code>
-            </div>
           </motion.div>
         </div>
       )}

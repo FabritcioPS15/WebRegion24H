@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { NewsArticle, Podcast, Video } from '../types/news';
+import type { SiteContent } from '../lib/content';
 import { supabase } from '../lib/supabase';
 import imageCompression from 'browser-image-compression';
 import { slugify } from '../lib/slug';
@@ -38,19 +39,20 @@ interface NewsContextType {
 
 const NewsContext = createContext<NewsContextType | undefined>(undefined);
 
-export function NewsProvider({ children }: { children: ReactNode }) {
-  const [news, setNews] = useState<NewsArticle[]>([]);
-  const [podcasts, setPodcasts] = useState<Podcast[]>([]);
-  const [videos, setVideos] = useState<Video[]>([]);
+export function NewsProvider({ children, initialData }: { children: ReactNode; initialData?: SiteContent }) {
+  const [news, setNews] = useState<NewsArticle[]>(initialData?.news ?? []);
+  const [podcasts, setPodcasts] = useState<Podcast[]>(initialData?.podcasts ?? []);
+  const [videos, setVideos] = useState<Video[]>(initialData?.videos ?? []);
   const [selectedCategory, setSelectedCategory] = useState<string>('Todas');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [changedIds, setChangedIds] = useState<Set<string>>(new Set());
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [activeDraft, setActiveDraft] = useState<NewsArticle | Podcast | Video | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialData);
 
-  // Fetch data from Supabase on mount
+  // Fetch data from Supabase on mount (se omite si el servidor ya proveyó initialData)
   useEffect(() => {
+    if (initialData) return;
     let isMounted = true;
 
     async function fetchData() {
@@ -78,18 +80,25 @@ export function NewsProvider({ children }: { children: ReactNode }) {
 
         if (!isMounted) return;
 
-        if (newsRes.status === 'fulfilled' && newsRes.value.data) {
-          setNews(newsRes.value.data);
-        } else if (newsRes.status === 'rejected') {
+        if (newsRes.status === 'fulfilled') {
+          if (newsRes.value.error) console.error('Error fetching news:', newsRes.value.error);
+          if (newsRes.value.data) setNews(newsRes.value.data);
+        } else {
           console.error('Error fetching news:', newsRes.reason);
         }
 
-        if (podcastsRes.status === 'fulfilled' && podcastsRes.value.data) {
-          setPodcasts(podcastsRes.value.data);
+        if (podcastsRes.status === 'fulfilled') {
+          if (podcastsRes.value.error) console.error('Error fetching podcasts:', podcastsRes.value.error);
+          if (podcastsRes.value.data) setPodcasts(podcastsRes.value.data);
+        } else {
+          console.error('Error fetching podcasts:', podcastsRes.reason);
         }
 
-        if (videosRes.status === 'fulfilled' && videosRes.value.data) {
-          setVideos(videosRes.value.data);
+        if (videosRes.status === 'fulfilled') {
+          if (videosRes.value.error) console.error('Error fetching videos:', videosRes.value.error);
+          if (videosRes.value.data) setVideos(videosRes.value.data);
+        } else {
+          console.error('Error fetching videos:', videosRes.reason);
         }
       } catch (error) {
         console.error('Unexpected error in fetchData:', error);
@@ -281,7 +290,7 @@ export function NewsProvider({ children }: { children: ReactNode }) {
     ? (activeDraft.id
       ? news.map(n => n.id === activeDraft.id ? activeDraft : n)
       : [{ ...activeDraft, id: 'new_draft_id' }, ...news]) as NewsArticle[]
-    : news.filter(n => n.status === 'published' || !n.status))
+    : news.filter(n => n.status === 'published' || n.status === 'publicado' || !n.status))
     .filter(n => {
       // Improved category matching
       const matchesCategory = selectedCategory === 'Todas' ||
@@ -300,7 +309,7 @@ export function NewsProvider({ children }: { children: ReactNode }) {
     ? (activeDraft.id
       ? podcasts.map(p => p.id === activeDraft.id ? activeDraft : p)
       : [{ ...activeDraft, id: 'new_draft_id' }, ...podcasts]) as Podcast[]
-    : podcasts.filter(p => p.status === 'published' || !p.status))
+    : podcasts.filter(p => p.status === 'published' || p.status === 'publicado' || !p.status))
     .filter(p => {
       const matchesSearch = !searchQuery ||
         p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -317,7 +326,7 @@ export function NewsProvider({ children }: { children: ReactNode }) {
     ? (activeDraft.id
       ? videos.map(v => v.id === activeDraft.id ? activeDraft : v)
       : [{ ...activeDraft, id: 'new_draft_id' }, ...videos]) as Video[]
-    : videos.filter(v => v.status === 'published' || !v.status))
+    : videos.filter(v => v.status === 'published' || v.status === 'publicado' || !v.status))
     .filter(v => {
       const matchesSearch = !searchQuery ||
         v.title.toLowerCase().includes(searchQuery.toLowerCase()) ||

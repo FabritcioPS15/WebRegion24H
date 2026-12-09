@@ -59,7 +59,7 @@ export default function PodcastDetailClient({ podcast, recentPodcasts }: Podcast
       <Header />
 
       <main className="pt-0">
-        <div className="bg-gray-50 border-b border-gray-100 py-3">
+        <div className="bg-gray-50 border-b border-gray-100 py-3 sticky top-[var(--header-height,110px)] z-30">
           <div className="max-w-7xl mx-auto px-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400">
             <Link
               href="/"

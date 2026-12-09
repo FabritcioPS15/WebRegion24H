@@ -92,9 +92,8 @@ export const getArticleByCategoriaSlug = cache(
     const supabase = createSupabaseServerClient();
 
     // 1) Buscar por slug (forma recomendada)
-    const res = await supabase.from(TABLE).select(SELECT_LIST).eq('slug', slugParam);
+    let res = await supabase.from(TABLE).select(SELECT_LIST).eq('slug', slugParam);
 
-    // Si la columna slug no existe o falla, intentar compatibilidad con ruta antigua por id
     if (res.error) {
       const msg = String((res.error as any)?.message || '');
       const looksLikeMissingSlug =
@@ -105,7 +104,9 @@ export const getArticleByCategoriaSlug = cache(
         return await findArticleByCategoriaAndSlug(categoriaParam, slugParam);
       }
 
-      throw res.error;
+      // SELECT_LIST puede incluir columnas inexistentes (es/en); reintenta con *
+      res = await supabase.from(TABLE).select('*').eq('slug', slugParam);
+      if (res.error) throw res.error;
     }
 
     const candidates = (res.data || []).map(mapRowToArticle).filter(isPublished);
@@ -121,8 +122,7 @@ export const getArticleByCategoriaSlug = cache(
 );
 
 export function getArticleHref(article: Pick<Article, 'categoria' | 'slug' | 'id' | 'titulo'>) {
-  const categoria = slugify(article.categoria || 'noticias') || 'noticias';
   const slug = article.slug || slugify(article.titulo) || article.id;
-  return `/${categoria}/${slug}`;
+  return `/articulo/${slug}`;
 }
 

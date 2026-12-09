@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { useNews } from '../context/NewsContext';
 import { NewsArticle, Podcast, Video } from '../types/news';
 import { supabase } from '../lib/supabase';
-import { X, Edit2, Trash2, Plus, FileText, Video as VideoIcon, Radio, Clock, Eye, EyeOff, Upload, Loader2, Save, LayoutDashboard, PlayCircle, ArrowLeft, Monitor, Users, Link as LinkIcon } from 'lucide-react';
+import { X, Edit2, Trash2, Plus, FileText, Video as VideoIcon, Radio, Clock, Eye, EyeOff, Upload, Loader2, Save, LayoutDashboard, PlayCircle, ArrowLeft, Monitor, Users, Link as LinkIcon, History, UserCog, UserPlus } from 'lucide-react';
 import RichTextEditor from './RichTextEditor';
 import Header from './Header';
 import FeaturedNews from './FeaturedNews';
@@ -18,6 +18,7 @@ import NewsDetailPage from './NewsDetailPage';
 
 interface AdminPanelProps {
   onBack: () => void;
+  isSuperAdmin?: boolean;
 }
 
 // Move Form components outside to prevent unmounting on every AdminPanel re-render
@@ -804,12 +805,46 @@ const VideoForm = ({ video, onSave, onCancel, setActiveDraft }: {
   );
 };
 
-export default function AdminPanel({ onBack }: AdminPanelProps) {
+type AdminTab = 'news' | 'podcasts' | 'videos' | 'subscribers' | 'audit' | 'admins';
+
+interface AuditLogEntry {
+  id: string;
+  table_name: string;
+  record_id: string | null;
+  operation: 'INSERT' | 'UPDATE' | 'DELETE';
+  old_data: Record<string, unknown> | null;
+  new_data: Record<string, unknown> | null;
+  changed_by_email: string | null;
+  changed_at: string;
+}
+
+interface AdminUserEntry {
+  email: string;
+  role: 'admin' | 'super';
+  created_at: string;
+}
+
+export default function AdminPanel({ onBack, isSuperAdmin = false }: AdminPanelProps) {
   const { news, podcasts, videos, addNews, updateNews, deleteNews, addPodcast, updatePodcast, deletePodcast, addVideo, updateVideo, deleteVideo, setIsPreviewMode, clearChanges, changedIds, setActiveDraft, isLoading, activeDraft } = useNews();
-  const [activeTab, setActiveTab] = useState<'news' | 'podcasts' | 'videos' | 'subscribers'>('news');
+  const [activeTab, setActiveTab] = useState<AdminTab>('news');
   const [editingItem, setEditingItem] = useState<NewsArticle | Podcast | Video | null>(null);
   const [subscribers, setSubscribers] = useState<{ id: string, email: string, created_at: string }[]>([]);
   const [isLoadingSubscribers, setIsLoadingSubscribers] = useState(false);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [isLoadingAudit, setIsLoadingAudit] = useState(false);
+  const [expandedAuditId, setExpandedAuditId] = useState<string | null>(null);
+  const [adminUsers, setAdminUsers] = useState<AdminUserEntry[]>([]);
+  const [isLoadingAdmins, setIsLoadingAdmins] = useState(false);
+  const [isMutatingAdmin, setIsMutatingAdmin] = useState(false);
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminRole, setNewAdminRole] = useState<'admin' | 'super'>('admin');
+  const [currentUserEmail, setCurrentUserEmail] = useState('');
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setCurrentUserEmail(data.user?.email || '');
+    });
+  }, []);
 
   useEffect(() => {
     fetchSubscribers();
@@ -818,8 +853,12 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
   useEffect(() => {
     if (activeTab === 'subscribers') {
       fetchSubscribers();
+    } else if (activeTab === 'audit' && isSuperAdmin) {
+      fetchAuditLogs();
+    } else if (activeTab === 'admins' && isSuperAdmin) {
+      fetchAdminUsers();
     }
-  }, [activeTab]);
+  }, [activeTab, isSuperAdmin]);
 
   const fetchSubscribers = async () => {
     setIsLoadingSubscribers(true);
@@ -827,10 +866,74 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
       const { data, error } = await supabase.from('subscriptions').select('*').order('created_at', { ascending: false });
       if (error) throw error;
       setSubscribers(data || []);
-    } catch (error) {
-      console.error('Error fetching subscribers:', error);
+    } catch (error: any) {
+      console.error('Error fetching subscribers:', error?.message || error, { code: error?.code, details: error?.details, hint: error?.hint });
     } finally {
       setIsLoadingSubscribers(false);
+    }
+  };
+
+  const fetchAuditLogs = async () => {
+    setIsLoadingAudit(true);
+    try {
+      const { data, error } = await supabase
+        .from('audit_log')
+        .select('id, table_name, record_id, operation, old_data, new_data, changed_by_email, changed_at')
+        .order('changed_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      setAuditLogs((data as AuditLogEntry[]) || []);
+    } catch (error: any) {
+      console.error('Error fetching audit log:', error?.message || error, { code: error?.code, details: error?.details, hint: error?.hint });
+    } finally {
+      setIsLoadingAudit(false);
+    }
+  };
+
+  const fetchAdminUsers = async () => {
+    setIsLoadingAdmins(true);
+    try {
+      const { data, error } = await supabase.rpc('list_admin_users');
+      if (error) throw error;
+      setAdminUsers((data as AdminUserEntry[]) || []);
+    } catch (error: any) {
+      console.error('Error fetching admin users:', error?.message || error);
+    } finally {
+      setIsLoadingAdmins(false);
+    }
+  };
+
+  const addAdminUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAdminEmail.trim() || isMutatingAdmin) return;
+    setIsMutatingAdmin(true);
+    try {
+      const { error } = await supabase.rpc('add_admin_user', {
+        p_email: newAdminEmail.trim(),
+        p_role: newAdminRole,
+      });
+      if (error) throw error;
+      setNewAdminEmail('');
+      setNewAdminRole('admin');
+      await fetchAdminUsers();
+    } catch (error: any) {
+      alert(`Error al agregar administrador: ${error?.message || 'Error desconocido'}`);
+    } finally {
+      setIsMutatingAdmin(false);
+    }
+  };
+
+  const removeAdminUser = async (email: string) => {
+    if (!confirm(`¿Quitar los permisos de administrador a ${email}?`)) return;
+    setIsMutatingAdmin(true);
+    try {
+      const { error } = await supabase.rpc('remove_admin_user', { p_email: email });
+      if (error) throw error;
+      setAdminUsers(adminUsers.filter(a => a.email.toLowerCase() !== email.toLowerCase()));
+    } catch (error: any) {
+      alert(`Error al eliminar administrador: ${error?.message || 'Error desconocido'}`);
+    } finally {
+      setIsMutatingAdmin(false);
     }
   };
 
@@ -1015,6 +1118,42 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     </div>
                     <span className="text-[10px] font-black opacity-30">{subscribers.length}</span>
                   </button>
+
+                  {isSuperAdmin && (
+                    <>
+                      <button
+                        onClick={() => { setActiveTab('audit'); setEditingItem(null); }}
+                        className={`w-full group relative flex items-center justify-between px-6 py-5 transition-all duration-300 border ${activeTab === 'audit' ? 'bg-accent border-accent text-white shadow-xl' : 'bg-white border-gray-100 text-gray-400 hover:border-accent hover:text-accent'}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className={`p-2 transition-colors ${activeTab === 'audit' ? 'bg-brand text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-accent group-hover:text-white'}`}>
+                            <History className="h-4 w-4" />
+                          </div>
+                          <div className="text-left">
+                            <span className="block text-[10px] font-black uppercase tracking-[0.2em]">Auditoría</span>
+                            <span className={`text-[8px] font-bold uppercase tracking-widest opacity-40 transition-opacity ${activeTab === 'audit' ? 'opacity-60' : ''}`}>Registro de Cambios</span>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-black opacity-30">{auditLogs.length}</span>
+                      </button>
+
+                      <button
+                        onClick={() => { setActiveTab('admins'); setEditingItem(null); }}
+                        className={`w-full group relative flex items-center justify-between px-6 py-5 transition-all duration-300 border ${activeTab === 'admins' ? 'bg-accent border-accent text-white shadow-xl' : 'bg-white border-gray-100 text-gray-400 hover:border-accent hover:text-accent'}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className={`p-2 transition-colors ${activeTab === 'admins' ? 'bg-brand text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-accent group-hover:text-white'}`}>
+                            <UserCog className="h-4 w-4" />
+                          </div>
+                          <div className="text-left">
+                            <span className="block text-[10px] font-black uppercase tracking-[0.2em]">Administradores</span>
+                            <span className={`text-[8px] font-bold uppercase tracking-widest opacity-40 transition-opacity ${activeTab === 'admins' ? 'opacity-60' : ''}`}>Control de Accesos</span>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-black opacity-30">{adminUsers.length}</span>
+                      </button>
+                    </>
+                  )}
                 </div>
 
                 {changedIds.size > 0 && (
@@ -1037,7 +1176,9 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
             </aside>
 
             <main className="flex-1 min-w-0">
-              {activeTab === 'subscribers' ? (
+              {activeTab === 'subscribers' || activeTab === 'audit' || activeTab === 'admins' ? (
+                <>
+                  {activeTab === 'subscribers' ? (
                 <div className="bg-white border border-gray-200 p-8 shadow-sm">
                   <div className="flex justify-between items-center mb-10 pb-6 border-b-2 border-gray-50">
                     <div>
@@ -1088,6 +1229,198 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
                     </div>
                   )}
                 </div>
+                  ) : activeTab === 'audit' ? (
+                <div className="bg-white border border-gray-200 p-8 shadow-sm">
+                  <div className="flex justify-between items-center mb-10 pb-6 border-b-2 border-gray-50">
+                    <div>
+                      <h2 className="text-2xl font-serif font-black text-accent uppercase tracking-tighter">Auditoría</h2>
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">Últimos cambios registrados en la base de datos</p>
+                    </div>
+                    <button onClick={fetchAuditLogs} className="text-[10px] font-black uppercase tracking-widest text-brand hover:text-accent transition-colors">Actualizar</button>
+                  </div>
+
+                  {isLoadingAudit ? (
+                    <div className="py-20 text-center">
+                      <Loader2 className="h-8 w-8 animate-spin text-brand mx-auto mb-4" />
+                      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Cargando auditoría...</p>
+                    </div>
+                  ) : auditLogs.length === 0 ? (
+                    <div className="py-20 text-center border-2 border-dashed border-gray-100 italic">
+                      <p className="text-[10px] font-medium text-gray-400">No hay registros de auditoría.</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr className="bg-gray-50">
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Fecha</th>
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Usuario</th>
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Tabla</th>
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Operación</th>
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Detalles</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {auditLogs.map((log) => {
+                            const isExpanded = expandedAuditId === log.id;
+                            const opStyle = log.operation === 'INSERT'
+                              ? 'bg-green-50 text-green-600'
+                              : log.operation === 'UPDATE'
+                                ? 'bg-amber-50 text-amber-600'
+                                : 'bg-red-50 text-red-500';
+                            return (
+                              <Fragment key={log.id}>
+                                <tr className="group hover:bg-gray-50/50 transition-colors">
+                                  <td className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest whitespace-nowrap">
+                                    {new Date(log.changed_at).toLocaleString('es-ES')}
+                                  </td>
+                                  <td className="px-6 py-4 text-[10px] font-black text-accent">{log.changed_by_email || '—'}</td>
+                                  <td className="px-6 py-4">
+                                    <span className="inline-block px-3 py-1 bg-gray-100 text-[9px] font-black uppercase tracking-widest text-accent">{log.table_name}</span>
+                                  </td>
+                                  <td className="px-6 py-4">
+                                    <span className={`inline-block px-3 py-1 text-[9px] font-black uppercase tracking-widest ${opStyle}`}>{log.operation}</span>
+                                  </td>
+                                  <td className="px-6 py-4">
+                                    <button
+                                      onClick={() => setExpandedAuditId(isExpanded ? null : log.id)}
+                                      className="text-[9px] font-black uppercase tracking-widest text-brand hover:text-accent transition-colors"
+                                    >
+                                      {isExpanded ? 'Ocultar' : 'Ver'}
+                                    </button>
+                                  </td>
+                                </tr>
+                                {isExpanded && (
+                                  <tr className="bg-gray-50/50">
+                                    <td colSpan={5} className="px-6 py-4">
+                                      {!log.old_data && !log.new_data ? (
+                                        <p className="text-[10px] font-medium text-gray-400 italic">Sin datos registrados.</p>
+                                      ) : (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                          {log.old_data && (
+                                            <div>
+                                              <p className="text-[9px] font-black uppercase tracking-widest text-red-400 mb-2">Antes</p>
+                                              <pre className="text-[10px] font-mono bg-white border border-gray-100 p-3 overflow-auto max-h-64 whitespace-pre-wrap">{JSON.stringify(log.old_data, null, 2)}</pre>
+                                            </div>
+                                          )}
+                                          {log.new_data && (
+                                            <div>
+                                              <p className="text-[9px] font-black uppercase tracking-widest text-green-600 mb-2">Después</p>
+                                              <pre className="text-[10px] font-mono bg-white border border-gray-100 p-3 overflow-auto max-h-64 whitespace-pre-wrap">{JSON.stringify(log.new_data, null, 2)}</pre>
+                                            </div>
+                                          )}
+                                        </div>
+                                      )}
+                                    </td>
+                                  </tr>
+                                )}
+                              </Fragment>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+                  ) : (
+                <div className="bg-white border border-gray-200 p-8 shadow-sm">
+                  <div className="flex justify-between items-center mb-10 pb-6 border-b-2 border-gray-50">
+                    <div>
+                      <h2 className="text-2xl font-serif font-black text-accent uppercase tracking-tighter">Administradores</h2>
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">Control de accesos al panel</p>
+                    </div>
+                    <button onClick={fetchAdminUsers} className="text-[10px] font-black uppercase tracking-widest text-brand hover:text-accent transition-colors">Actualizar Lista</button>
+                  </div>
+
+                  <form onSubmit={addAdminUser} className="mb-4 p-6 bg-gray-50 border border-gray-100 grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-4 items-end">
+                    <div>
+                      <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Correo del administrador</label>
+                      <input
+                        type="email"
+                        value={newAdminEmail}
+                        onChange={(e) => setNewAdminEmail(e.target.value)}
+                        className="w-full px-4 py-3 bg-white border border-gray-200 focus:outline-none focus:border-brand transition-all font-bold text-accent"
+                        placeholder="usuario@ejemplo.com"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Rol</label>
+                      <select
+                        value={newAdminRole}
+                        onChange={(e) => setNewAdminRole(e.target.value as 'admin' | 'super')}
+                        className="px-4 py-3 bg-white border border-gray-200 focus:outline-none focus:border-brand transition-all font-black text-[11px] uppercase tracking-widest text-accent"
+                      >
+                        <option value="admin">Administrador</option>
+                        <option value="super">Super Admin</option>
+                      </select>
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={isMutatingAdmin}
+                      className="flex items-center justify-center px-8 py-3 bg-brand text-white font-black text-[10px] uppercase tracking-[0.2em] hover:bg-accent transition-all disabled:opacity-50"
+                    >
+                      {isMutatingAdmin ? <Loader2 className="h-4 w-4 animate-spin" /> : <><UserPlus className="h-4 w-4 mr-2" /> Agregar</>}
+                    </button>
+                  </form>
+                  <p className="text-[9px] font-medium text-gray-400 mb-8">
+                    El correo debe existir en Supabase Authentication para poder iniciar sesión. Si el correo ya está registrado, se actualiza su rol.
+                  </p>
+
+                  {isLoadingAdmins ? (
+                    <div className="py-20 text-center">
+                      <Loader2 className="h-8 w-8 animate-spin text-brand mx-auto mb-4" />
+                      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Cargando administradores...</p>
+                    </div>
+                  ) : adminUsers.length === 0 ? (
+                    <div className="py-20 text-center border-2 border-dashed border-gray-100 italic">
+                      <p className="text-[10px] font-medium text-gray-400">No hay administradores registrados.</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse">
+                        <thead>
+                          <tr className="bg-gray-50">
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Correo Electrónico</th>
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Rol</th>
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Fecha de Alta</th>
+                            <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">Acciones</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {adminUsers.map((admin) => {
+                            const isSelf = admin.email.toLowerCase() === currentUserEmail.toLowerCase();
+                            return (
+                              <tr key={admin.email} className="group hover:bg-gray-50 transition-colors">
+                                <td className="px-6 py-6 font-bold text-accent">{admin.email}</td>
+                                <td className="px-6 py-6">
+                                  <span className={`inline-block px-3 py-1 text-[9px] font-black uppercase tracking-widest ${admin.role === 'super' ? 'bg-accent text-white' : 'bg-gray-100 text-accent'}`}>
+                                    {admin.role === 'super' ? 'Super Admin' : 'Administrador'}
+                                  </span>
+                                </td>
+                                <td className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                  {new Date(admin.created_at).toLocaleDateString('es-ES')}
+                                </td>
+                                <td className="px-6 py-6">
+                                  <button
+                                    onClick={() => removeAdminUser(admin.email)}
+                                    disabled={isSelf || isMutatingAdmin}
+                                    title={isSelf ? 'No puedes eliminarte a ti mismo' : 'Quitar acceso de administrador'}
+                                    className="p-3 bg-white border border-gray-200 text-gray-300 hover:text-red-500 hover:border-red-500 transition-all shadow-sm disabled:opacity-30 disabled:hover:text-gray-300 disabled:hover:border-gray-200"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+                  )}
+                </>
               ) : editingItem ? (
                 <div className="bg-white border-2 border-accent p-10 shadow-2xl">
                   <h2 className="text-3xl font-serif font-black text-accent uppercase tracking-tighter mb-10 pb-6 border-b border-gray-100">

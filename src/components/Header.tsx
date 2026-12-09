@@ -1,15 +1,19 @@
 'use client';
 
 import { Search, Menu, Youtube, Facebook, Twitter, X } from 'lucide-react';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import AppLink from './AppLink';
 import { useNews } from '../context/NewsContext';
 import { motion } from 'framer-motion';
 
 export default function Header() {
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+  const headerRef = useRef<HTMLElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(!isHome);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const { selectedCategory, setSelectedCategory, searchQuery, setSearchQuery, news, podcasts, videos } = useNews();
@@ -31,6 +35,11 @@ export default function Header() {
 
   useEffect(() => {
     const handleScroll = () => {
+      // En páginas internas el header siempre inicia colapsado
+      if (!isHome) {
+        setIsScrolled(true);
+        return;
+      }
       const scrollPos = window.scrollY;
       if (scrollPos > 80) {
         setIsScrolled(true);
@@ -38,9 +47,30 @@ export default function Header() {
         setIsScrolled(false);
       }
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isHome]);
+
+  // Expone la altura real del header como variable CSS para elementos sticky
+  useEffect(() => {
+    const updateHeaderHeight = () => {
+      if (headerRef.current) {
+        document.documentElement.style.setProperty(
+          '--header-height',
+          `${headerRef.current.offsetHeight}px`
+        );
+      }
+    };
+    updateHeaderHeight();
+    const observer = new ResizeObserver(updateHeaderHeight);
+    if (headerRef.current) observer.observe(headerRef.current);
+    window.addEventListener('resize', updateHeaderHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateHeaderHeight);
+    };
+  }, [isScrolled]);
 
   // Filtrar todo tipo de contenido en tiempo real
   const searchResults = useMemo(() => {
@@ -118,7 +148,7 @@ export default function Header() {
   return (
     <>
       {/* Real Fixed Header */}
-      <header className="bg-white border-b border-gray-200 fixed top-0 left-0 w-full z-[60] transition-all duration-200 shadow-sm">
+      <header ref={headerRef} className="bg-white border-b border-gray-200 fixed top-0 left-0 w-full z-[60] transition-all duration-200 shadow-sm">
         {/* Top Bar */}
         <div className={`bg-accent text-white overflow-hidden transition-all duration-200 text-[10px] font-black tracking-[0.2em] text-center uppercase ${isScrolled ? 'h-0 py-0' : 'h-auto py-1.5'}`}>
           <span className="inline-flex items-center gap-2">

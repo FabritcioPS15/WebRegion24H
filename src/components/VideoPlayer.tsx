@@ -15,7 +15,6 @@ export default function VideoPlayer({
   autoplay = false 
 }: VideoPlayerProps) {
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(false);
 
   // Determinar el tipo de video y la URL del reproductor
   const getEmbedUrl = (url: string) => {
@@ -68,7 +67,7 @@ export default function VideoPlayer({
           poster={video.thumbnail}
           autoPlay={autoplay}
           onLoadStart={() => setIsLoading(false)}
-          onError={() => setError(true)}
+          onError={() => setIsLoading(false)}
         >
           <source src={embedUrl} type="video/mp4" />
           Tu navegador no soporta videos HTML5.

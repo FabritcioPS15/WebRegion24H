@@ -10,7 +10,7 @@ type Params = { id: string };
 export const revalidate = 300;
 
 const ARTICLE_SELECT =
-  'id,slug,title,subtitle,content,category,date,time,image,author,tags,featured,breaking,created_at,links,status,pull_quote,intro';
+  'id,slug,title,subtitle,content,category,date,time,image,author,tags,featured,breaking,created_at,updated_at,links,status,pull_quote,intro';
 
 const RECO_SELECT = 'id,slug,title,category,date,time,image,created_at,status';
 
@@ -198,12 +198,74 @@ export default async function ArticleByIdPage(
 
   const mostRead = recent.filter((a) => a.id !== article.id).slice(0, 5);
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://noticias24h.pe';
+  const articleUrl = `${siteUrl}/articulo/${article.slug || article.id}`;
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: article.title,
+    description:
+      article.subtitle ||
+      (article.content ? article.content.slice(0, 160) : 'Artículo de NOTICIAS 24H'),
+    image: article.image ? [article.image] : undefined,
+    datePublished: row.created_at || undefined,
+    dateModified: row.updated_at || row.created_at || undefined,
+    author: article.author
+      ? { '@type': 'Person', name: article.author }
+      : { '@type': 'Organization', name: 'NOTICIAS 24H' },
+    publisher: {
+      '@type': 'NewsMediaOrganization',
+      name: 'NOTICIAS 24H',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}/android-chrome-512x512.png`,
+      },
+    },
+    mainEntityOfPage: articleUrl,
+    inLanguage: 'es-PE',
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Inicio',
+        item: siteUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: article.category || 'Noticias',
+        item: `${siteUrl}/#${article.category ? article.category.toLowerCase() : 'noticias'}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: article.title,
+        item: articleUrl,
+      },
+    ],
+  };
+
   return (
-    <ArticleDetailServer
-      article={article}
-      related={related}
-      more={more}
-      mostRead={mostRead}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <ArticleDetailServer
+        article={article}
+        related={related}
+        more={more}
+        mostRead={mostRead}
+      />
+    </>
   );
 }

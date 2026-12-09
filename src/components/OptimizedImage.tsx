@@ -59,6 +59,7 @@ export default function OptimizedImage({
                 alt={alt}
                 className={`w-full h-full object-cover transition-opacity duration-300 ${className}`}
                 loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : "auto"}
                 decoding="async"
             />
         </span>

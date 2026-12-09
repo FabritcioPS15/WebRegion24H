@@ -91,7 +91,7 @@ export default function ArticleDetailServer({
     <div className="min-h-screen bg-white">
       <Header />
 
-      <div className="bg-gray-50 border-b border-gray-100 py-4">
+      <div className="bg-gray-50 border-b border-gray-100 py-4 sticky top-[var(--header-height,110px)] z-30">
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400">
             <Link href="/" className="hover:text-brand transition-colors">

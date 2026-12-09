@@ -1,0 +1,6 @@
+-- Este archivo quedó obsoleto.
+--
+-- La auditoría ya está incluida en el setup completo:
+--   src/lib/supabase_full_setup.sql
+--
+-- Ejecuta solo ese archivo en Supabase SQL Editor.
