@@ -48,7 +48,7 @@ export default function SportsSection() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
         {sportsNews.map((item, index) => (
-          <Link href={`/articulo/${item.id}`} key={item.id}>
+          <Link href={`/articulo/${item.slug || item.id}`} key={item.id}>
             <motion.article
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}

@@ -2,10 +2,20 @@ import './globals.css';
 import type { Metadata } from 'next';
 import Providers from './providers';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+function safeSiteUrl(url: string): URL {
+  try {
+    return new URL(url);
+  } catch {
+    return new URL('http://localhost:3000');
+  }
+}
+
+const siteUrl = safeSiteUrl(rawSiteUrl).origin;
 
 const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+  ? safeSiteUrl(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
   : null;
 
 export const metadata: Metadata = {
