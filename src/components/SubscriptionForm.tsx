@@ -1,4 +1,4 @@
-'use client';
+  'use client';
 
 import { useState } from 'react';
 import { Loader2, Mail, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';

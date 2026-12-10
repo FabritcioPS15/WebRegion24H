@@ -110,12 +110,43 @@ export default function Header() {
   const isHome = pathname === '/';
   const headerRef = useRef<HTMLElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [expandedMobileNav, setExpandedMobileNav] = useState<string | null>(null);
+  const [activeNavLabel, setActiveNavLabel] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(!isHome);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [activeResult, setActiveResult] = useState(-1);
   const router = useRouter();
   const { selectedCategory, setSelectedCategory, searchQuery, setSearchQuery, news, podcasts, videos } = useNews();
+
+  // Cerrar menú/buscador móvil al cambiar de ruta o presionar Escape / clic fuera
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setIsSearchOpen(false);
+    setExpandedMobileNav(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen && !isSearchOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setIsSearchOpen(false);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [mobileMenuOpen, isSearchOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -224,7 +255,22 @@ export default function Header() {
   });
 
   const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
+    setMobileMenuOpen((prev) => {
+      const next = !prev;
+      if (next) setIsSearchOpen(false);
+      return next;
+    });
+  };
+
+  const toggleMobileSearch = () => {
+    setIsSearchOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setMobileMenuOpen(false);
+        setShowResults(true);
+      }
+      return next;
+    });
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -264,18 +310,26 @@ export default function Header() {
     }
   };
 
-  const isNavActive = (item: NavItem) =>
-    selectedCategory === item.filter ||
-    item.children.some((c) => c.filter === selectedCategory);
+  const isNavActive = (item: NavItem) => {
+    if (!isHome) return false;
+    if (activeNavLabel) return activeNavLabel === item.label;
+    return selectedCategory !== 'Todas' && item.filter === selectedCategory;
+  };
 
-  const handleCategoryClick = (item: NavChild) => {
+  const handleCategoryClick = (item: NavChild, parentLabel?: string) => {
+    setActiveNavLabel(parentLabel || item.label);
     setSelectedCategory(item.filter);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsSearchOpen(false);
+    if (!isHome) {
+      router.push('/');
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const navLinkClass = (active: boolean) =>
-    `group relative flex items-center justify-center h-full px-1.5 md:px-2 xl:px-3 text-[10px] md:text-[11px] lg:text-xs xl:text-sm font-bold transition-colors whitespace-nowrap ${
+    `group relative flex items-center justify-center h-full lg:px-1.5 xl:px-2.5 lg:text-[11px] xl:text-[13px] font-bold transition-colors whitespace-nowrap ${
       active ? 'text-executive-gold' : 'text-white hover:bg-white/10'
     }`;
 
@@ -289,7 +343,13 @@ export default function Header() {
     const hasQuery = searchQuery.length >= 2;
 
     return (
-      <div className={`absolute left-0 right-0 mt-1 bg-white border border-gray-200 shadow-2xl max-h-96 overflow-y-auto z-50 ${mobile ? 'static mt-2' : ''}`}>
+      <div
+        className={
+          mobile
+            ? 'relative mt-2 w-full bg-white border border-gray-200 shadow-lg max-h-[55dvh] overflow-y-auto'
+            : 'absolute left-0 right-0 mt-1 bg-white border border-gray-200 shadow-2xl max-h-96 overflow-y-auto z-50'
+        }
+      >
         {!hasQuery ? (
           /* Sugerencias cuando el campo está vacío/enfocado */
           <div className="py-2">
@@ -370,7 +430,7 @@ export default function Header() {
                 className="flex items-center gap-3 shrink-0 group"
               >
                 <div>
-                  <span className={`font-serif font-black text-accent tracking-tight leading-none transition-all duration-300 ${isScrolled ? 'text-2xl' : 'text-3xl md:text-4xl'}`}>
+                  <span className={`font-serif font-black text-accent tracking-tight leading-none transition-all duration-300 ${isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
                     NOTICIAS <span className="text-brand">24H</span>
                   </span>
                   {!isScrolled && (
@@ -457,6 +517,7 @@ export default function Header() {
           <AppLink
             to="/"
             onClick={() => {
+              setActiveNavLabel(null);
               setSelectedCategory('Todas');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -501,7 +562,7 @@ export default function Header() {
                   {item.children.map((child) => (
                     <li key={child.label}>
                       <button
-                        onClick={() => handleCategoryClick(child)}
+                        onClick={() => handleCategoryClick(child, item.label)}
                         className={`w-full text-left px-4 py-2.5 text-xs font-bold transition-colors ${
                           selectedCategory === child.filter
                             ? 'text-brand bg-brand-light'
@@ -539,108 +600,212 @@ export default function Header() {
             <span className="relative text-white font-black text-sm tracking-wide whitespace-nowrap">EN VIVO</span>
           </AppLink>
 
-          {/* Barra compacta móvil/tablet */}
-          <div className="lg:hidden flex items-center w-full h-full px-2 gap-2">
+          {/* Barra compacta móvil/tablet (< lg) */}
+          <div className="lg:hidden flex items-center w-full h-full">
+            {/* Home compacto con corte diagonal */}
+            <AppLink
+              to="/"
+              onClick={() => {
+                setActiveNavLabel(null);
+                setSelectedCategory('Todas');
+                setMobileMenuOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-label="Inicio"
+              className="group/home relative z-10 flex items-center justify-center w-[64px] pl-1.5 pr-5 h-full overflow-hidden shrink-0"
+            >
+              <span
+                className="absolute inset-y-0 -left-6 right-[26px] bg-executive-gold group-hover/home:bg-[#ff9d1a] transition-colors -skew-x-[20deg] origin-bottom pointer-events-none"
+                aria-hidden="true"
+              />
+              <span
+                className="absolute inset-y-0 right-[17px] w-1.5 bg-executive-gold/80 -skew-x-[20deg] origin-bottom pointer-events-none"
+                aria-hidden="true"
+              />
+              <Home className="h-4 w-4 text-white relative shrink-0" />
+            </AppLink>
+
+            {/* Botón Menú Secciones */}
             <button
-              className="flex items-center gap-2 text-white py-2 px-1"
+              type="button"
+              className="flex items-center gap-2 text-white h-full px-3 hover:bg-white/10 transition-colors min-w-0"
               onClick={toggleMobileMenu}
               aria-expanded={mobileMenuOpen}
               aria-label="Abrir menú de secciones"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileMenuOpen ? <X className="h-5 w-5 shrink-0" /> : <Menu className="h-5 w-5 shrink-0" />}
+              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/95 truncate">
+                {selectedCategory !== 'Todas' ? selectedCategory : 'Secciones'}
+              </span>
             </button>
-            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/70">Secciones</span>
-            <div className="ml-auto flex items-center gap-2">
-              <AppLink
-                to="/podcasts"
-                className="flex items-center gap-1.5 bg-executive-gold text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5"
-              >
-                <Tv className="h-3.5 w-3.5" />
-                En Vivo
-              </AppLink>
+
+            <div className="ml-auto flex items-center h-full shrink-0">
+              {/* Buscador solo en móviles pequeños (en sm+ ya aparece arriba) */}
               <button
-                className="p-2 text-white"
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                type="button"
+                className="sm:hidden flex items-center justify-center w-11 h-full text-white hover:bg-white/10 transition-colors"
+                onClick={toggleMobileSearch}
                 aria-expanded={isSearchOpen}
                 aria-label="Abrir buscador"
               >
                 {isSearchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
               </button>
+
+              {/* Botón En Vivo móvil con corte diagonal */}
+              <AppLink
+                to="/podcasts"
+                className="group/live relative z-10 flex items-center justify-center gap-1.5 w-[122px] pl-5 pr-2.5 h-full overflow-hidden shrink-0"
+              >
+                <span
+                  className="absolute inset-y-0 left-1 w-1.5 bg-executive-gold/60 group-hover/live:bg-[#ff9d1a]/80 transition-colors -skew-x-[20deg] origin-bottom pointer-events-none"
+                  aria-hidden="true"
+                />
+                <span
+                  className="absolute inset-y-0 left-3.5 w-1.5 bg-executive-gold/85 group-hover/live:bg-[#ff9d1a] transition-colors -skew-x-[20deg] origin-bottom pointer-events-none"
+                  aria-hidden="true"
+                />
+                <span
+                  className="absolute inset-y-0 left-[24px] -right-6 bg-executive-gold group-hover/live:bg-[#ff9d1a] transition-colors -skew-x-[20deg] origin-bottom pointer-events-none"
+                  aria-hidden="true"
+                />
+                <Tv className="h-3.5 w-3.5 text-white relative shrink-0" />
+                <span className="relative text-white font-black text-xs tracking-wide whitespace-nowrap">EN VIVO</span>
+              </AppLink>
             </div>
           </div>
 
-          {/* Panel móvil: buscador + menú */}
+          {/* Panel móvil: buscador + menú acordeón con scroll */}
           {(mobileMenuOpen || isSearchOpen) && (
-            <div className="lg:hidden absolute top-full left-0 right-0 bg-brand-dark border-t border-white/10 px-4 py-4 z-50 shadow-2xl">
+            <div className="lg:hidden absolute top-full left-0 right-0 bg-brand-dark border-t border-white/10 px-4 py-4 z-50 shadow-2xl max-h-[calc(100dvh-110px)] overflow-y-auto overscroll-contain">
               {isSearchOpen && (
-                <div className="relative mb-4">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={handleSearchChange}
-                    onFocus={() => setShowResults(true)}
-                    onKeyDown={handleSearchKeyDown}
-                    placeholder="Buscar noticias..."
-                    className="w-full bg-white/10 border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-widest text-white placeholder-white/50 focus:outline-none focus:border-white/50"
-                    autoFocus
-                    aria-label="Buscar noticias"
-                  />
+                <div className="relative mb-2">
+                  <div className="relative flex items-center">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={handleSearchChange}
+                      onFocus={() => setShowResults(true)}
+                      onKeyDown={handleSearchKeyDown}
+                      placeholder="Buscar noticias, podcasts..."
+                      className="w-full bg-white/10 border border-white/20 pl-4 pr-10 py-3 text-xs font-bold tracking-wide text-white placeholder-white/50 focus:outline-none focus:border-executive-gold"
+                      autoFocus
+                      aria-label="Buscar noticias"
+                    />
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => { setSearchQuery(''); setShowResults(true); setActiveResult(-1); }}
+                        className="absolute right-3 text-white/60 hover:text-white"
+                        aria-label="Limpiar búsqueda"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    ) : (
+                      <Search className="h-4 w-4 text-white/50 absolute right-3 pointer-events-none" />
+                    )}
+                  </div>
                   {renderResults(true)}
                 </div>
               )}
               {mobileMenuOpen && (
-                <ul className="flex flex-col">
-                  <li>
-                    <AppLink
-                      to="/"
-                      onClick={() => {
-                        setSelectedCategory('Todas');
-                        setMobileMenuOpen(false);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="flex items-center gap-3 py-3.5 text-sm font-bold text-white border-b border-white/10"
-                    >
-                      <Home className="h-4 w-4 text-executive-gold" />
-                      Inicio
-                    </AppLink>
-                  </li>
-                  {NAV_ITEMS.map((item) => (
-                    <li key={item.label}>
-                      <button
-                        onClick={() => handleCategoryClick(item)}
-                        className={`w-full text-left py-3.5 text-sm font-bold border-b border-white/10 ${
-                          isNavActive(item) ? 'text-executive-gold' : 'text-white'
+                <div className="flex flex-col">
+                  <ul className="flex flex-col">
+                    <li>
+                      <AppLink
+                        to="/"
+                        onClick={() => {
+                          setActiveNavLabel(null);
+                          setSelectedCategory('Todas');
+                          setMobileMenuOpen(false);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className={`flex items-center gap-3 py-3 text-sm font-bold border-b border-white/10 ${
+                          selectedCategory === 'Todas' ? 'text-executive-gold' : 'text-white'
                         }`}
                       >
-                        {item.label}
-                      </button>
-                      <ul>
-                        {item.children.map((child) => (
-                          <li key={child.label}>
+                        <Home className="h-4 w-4 text-executive-gold" />
+                        Inicio / Todas las noticias
+                      </AppLink>
+                    </li>
+                    {NAV_ITEMS.map((item) => {
+                      const isExpanded = expandedMobileNav === item.label;
+                      return (
+                        <li key={item.label} className="border-b border-white/10">
+                          <div className="flex items-center">
                             <button
-                              onClick={() => handleCategoryClick(child)}
-                              className={`w-full text-left py-2.5 pl-6 text-[13px] font-semibold border-b border-white/5 ${
-                                selectedCategory === child.filter ? 'text-executive-gold' : 'text-white/60'
+                              type="button"
+                              onClick={() => handleCategoryClick(item)}
+                              className={`flex-1 text-left py-3 text-sm font-bold ${
+                                isNavActive(item) ? 'text-executive-gold' : 'text-white'
                               }`}
                             >
-                              {child.label}
+                              {item.label}
                             </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </li>
-                  ))}
-                  <li>
+                            <button
+                              type="button"
+                              onClick={() => setExpandedMobileNav(isExpanded ? null : item.label)}
+                              aria-expanded={isExpanded}
+                              aria-label={`Mostrar subsecciones de ${item.label}`}
+                              className="p-2.5 text-white/70 hover:text-white transition-colors"
+                            >
+                              <ChevronDown
+                                className={`h-4 w-4 transition-transform duration-200 ${
+                                  isExpanded ? 'rotate-180 text-executive-gold' : ''
+                                }`}
+                              />
+                            </button>
+                          </div>
+                          {isExpanded && (
+                            <ul className="bg-black/20 mb-2 border-l-2 border-executive-gold/60 ml-2">
+                              {item.children.map((child) => (
+                                <li key={child.label}>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCategoryClick(child, item.label)}
+                                    className={`w-full text-left py-2.5 pl-4 text-xs font-semibold border-b border-white/5 last:border-b-0 ${
+                                      selectedCategory === child.filter ? 'text-executive-gold' : 'text-white/75 hover:text-white'
+                                    }`}
+                                  >
+                                    {child.label}
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {/* Pie del menú móvil: fecha y redes sociales */}
+                  <div className="mt-4 pt-3 border-t border-white/10 flex flex-col gap-3">
                     <AppLink
                       to="/podcasts"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-center gap-2 mt-4 bg-executive-gold text-white text-xs font-black uppercase tracking-widest px-4 py-3.5"
+                      className="flex items-center justify-center gap-2 bg-executive-gold hover:bg-[#ff9d1a] text-white text-xs font-black uppercase tracking-widest px-4 py-3 transition-colors"
                     >
                       <Tv className="h-4 w-4" />
-                      En Vivo
+                      Ver En Vivo / Podcasts
                     </AppLink>
-                  </li>
-                </ul>
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 capitalize truncate">
+                        {currentDate}
+                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {[Youtube, Facebook, Twitter].map((Icon, idx) => (
+                          <a
+                            key={idx}
+                            href="#"
+                            aria-label="Red social"
+                            className="w-7 h-7 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:border-white transition-colors"
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
             </div>
           )}
@@ -652,7 +817,7 @@ export default function Header() {
         <div className="border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-4 md:px-6">
             <div className={`flex items-center justify-between gap-4 transition-all duration-300 ${isScrolled ? 'py-2' : 'py-3 md:py-4'}`}>
-              <span className={`font-serif font-black text-accent tracking-tight leading-none ${isScrolled ? 'text-2xl' : 'text-3xl md:text-4xl'}`}>
+              <span className={`font-serif font-black text-accent tracking-tight leading-none ${isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
                 NOTICIAS <span className="text-brand">24H</span>
               </span>
               <div className="hidden lg:flex flex-col items-center flex-1">
