@@ -4,6 +4,7 @@ import { useNews } from '../context/NewsContext';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import OptimizedImage from './OptimizedImage';
+import MostRead from './MostRead';
 import { Skeleton } from './LoadingSkeleton';
 
 export default function NewsGrid() {
@@ -50,13 +51,15 @@ export default function NewsGrid() {
 
   return (
     <section className="max-w-7xl mx-auto px-4 py-12 border-t border-gray-100">
-      <div className="flex items-center gap-4 mb-12">
-        <h2 className="text-sm font-black text-accent uppercase tracking-[0.4em] border-l-4 border-brand pl-6 py-1">Archivo de Noticias</h2>
-        <div className="flex-1 h-[1px] bg-gray-100"></div>
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-8 min-w-0">
+          <div className="flex items-center gap-4 mb-12">
+            <h2 className="text-sm font-black text-accent uppercase tracking-[0.4em] border-l-4 border-brand pl-6 py-1">Archivo de Noticias</h2>
+            <div className="flex-1 h-[1px] bg-gray-100"></div>
+          </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-x-8 md:gap-y-16">
-        {filteredNews.map((article, index) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-x-8 md:gap-y-16">
+            {filteredNews.map((article, index) => (
           <Link href={hrefFor(article)} key={article.id} className="block group">
             <motion.article
               initial={{ opacity: 0, y: 10 }}
@@ -87,7 +90,13 @@ export default function NewsGrid() {
               </div>
             </motion.article>
           </Link>
-        ))}
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-4">
+          <MostRead />
+        </div>
       </div>
     </section>
   );

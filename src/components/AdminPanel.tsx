@@ -860,6 +860,12 @@ export default function AdminPanel({ onBack, isSuperAdmin = false }: AdminPanelP
     }
   }, [activeTab, isSuperAdmin]);
 
+  const isAbortError = (error: unknown) => {
+    if (!error || typeof error !== 'object') return false;
+    const err = error as { name?: string; message?: string };
+    return err.name === 'AbortError' || String(err.message || '').includes('AbortError');
+  };
+
   const fetchSubscribers = async () => {
     setIsLoadingSubscribers(true);
     try {
@@ -867,6 +873,7 @@ export default function AdminPanel({ onBack, isSuperAdmin = false }: AdminPanelP
       if (error) throw error;
       setSubscribers(data || []);
     } catch (error: any) {
+      if (isAbortError(error)) return;
       console.error('Error fetching subscribers:', error?.message || error, { code: error?.code, details: error?.details, hint: error?.hint });
     } finally {
       setIsLoadingSubscribers(false);
@@ -884,6 +891,7 @@ export default function AdminPanel({ onBack, isSuperAdmin = false }: AdminPanelP
       if (error) throw error;
       setAuditLogs((data as AuditLogEntry[]) || []);
     } catch (error: any) {
+      if (isAbortError(error)) return;
       console.error('Error fetching audit log:', error?.message || error, { code: error?.code, details: error?.details, hint: error?.hint });
     } finally {
       setIsLoadingAudit(false);
@@ -897,6 +905,7 @@ export default function AdminPanel({ onBack, isSuperAdmin = false }: AdminPanelP
       if (error) throw error;
       setAdminUsers((data as AdminUserEntry[]) || []);
     } catch (error: any) {
+      if (isAbortError(error)) return;
       console.error('Error fetching admin users:', error?.message || error);
     } finally {
       setIsLoadingAdmins(false);

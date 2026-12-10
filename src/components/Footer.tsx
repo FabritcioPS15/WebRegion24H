@@ -1,104 +1,88 @@
 'use client';
 
-import { Mail, Phone, MapPin, Youtube, Facebook, Instagram, Twitter } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Youtube, Facebook, Instagram, Twitter } from 'lucide-react';
 import AppLink from './AppLink';
-import SubscriptionForm from './SubscriptionForm';
+
+const SOCIALS = [
+  { Icon: Facebook, label: 'Facebook' },
+  { Icon: Youtube, label: 'YouTube' },
+  { Icon: Instagram, label: 'Instagram' },
+  { Icon: Twitter, label: 'X' },
+];
 
 export default function Footer() {
-  const categories = [
-    "Información",
-    "Nacionales",
-    "Internacionales",
-    "Economía",
-    "Deportes",
-    "Cultura",
-    "Tecnología",
-    "Salud",
-    "Empresarial"
-  ];
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'noticias24h.pe';
+  const displayUrl = siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   return (
-    <footer className="bg-accent text-white mt-12 border-t-[12px] border-brand">
-      <div className="max-w-7xl mx-auto px-6 py-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-24"
-        >
-          <div className="space-y-8">
-            <AppLink to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="block group">
-              <h3 className="text-4xl font-black tracking-tighter uppercase leading-none">NOTICIAS <span className="text-brand">24H</span></h3>
-            </AppLink>
-            <p className="text-gray-500 text-xs italic leading-relaxed max-w-xs">
-              "La excelencia en el periodismo es nuestra única brújula. Informando con rigor y elegancia a toda la región."
-            </p>
-            <div className="flex gap-4">
-              {[Youtube, Facebook, Instagram, Twitter].map((Icon, idx) => (
-                <div key={idx} className="bg-white/5 p-3 hover:bg-brand transition-all cursor-pointer group text-gray-400">
-                  <Icon size={18} className="group-hover:text-white" />
-                </div>
+    <footer className="mt-12">
+      {/* Franja principal */}
+      <div className="relative bg-brand overflow-hidden">
+        {/* Formas diagonales naranjas */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute -top-10 -right-16 w-56 h-56 bg-executive-gold/15 rotate-45 translate-x-1/4" />
+          <div className="absolute top-1/2 -right-8 w-40 h-40 bg-executive-gold/10 -rotate-12" />
+          <div className="absolute -bottom-16 right-24 w-64 h-16 bg-executive-gold/10 -rotate-6" />
+          <div className="absolute top-0 left-1/3 w-px h-full bg-white/10" />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-6 min-h-[110px] md:min-h-[120px] flex flex-col md:flex-row md:items-center md:justify-between gap-6 py-8">
+          {/* Bloque izquierdo: logotipo */}
+          <AppLink
+            to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center gap-5 shrink-0 group"
+          >
+            <h3 className="text-2xl md:text-4xl font-serif font-black tracking-tight leading-none text-white">
+              NOTICIAS <span className="text-executive-gold">24H</span>
+            </h3>
+            <span className="hidden sm:block h-12 w-px bg-white/40 group-hover:bg-executive-gold transition-colors" />
+          </AppLink>
+
+          {/* Bloque central: eslogan */}
+          <div className="flex flex-col items-center md:items-start gap-1 order-first md:order-none">
+            <span className="text-xl md:text-2xl font-serif italic text-white tracking-wide">
+              Información continua
+            </span>
+            <span className="block w-16 h-0.5 bg-executive-gold" />
+          </div>
+
+          {/* Bloque derecho: web + redes */}
+          <div className="flex items-center justify-center md:justify-end gap-5 shrink-0">
+            <a
+              href={siteUrl.startsWith('http') ? siteUrl : `https://${siteUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] md:text-[11px] font-black uppercase tracking-[0.2em] text-white/80 hover:text-executive-gold transition-colors whitespace-nowrap"
+            >
+              {displayUrl}
+            </a>
+            <span className="h-6 w-px bg-white/40" />
+            <div className="flex items-center gap-3">
+              {SOCIALS.map(({ Icon, label }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="text-white/70 hover:text-executive-gold transition-colors"
+                >
+                  <Icon size={18} />
+                </a>
               ))}
             </div>
           </div>
+        </div>
+      </div>
 
-          <div>
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-brand mb-8">Nuestras Secciones</h4>
-            <ul className="grid grid-cols-1 gap-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">
-              {categories.map((category, index) => (
-                <li key={index}>
-                  <AppLink
-                    to="/"
-                    onClick={() => {
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="hover:text-white hover:pl-2 transition-all duration-300 text-left uppercase"
-                  >
-                    {category}
-                  </AppLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-brand mb-8">Oficina Central</h4>
-            <ul className="space-y-6 text-[10px] font-bold uppercase tracking-widest text-gray-400">
-              <li className="flex items-start gap-4">
-                <MapPin size={16} className="text-brand shrink-0" />
-                <span className="leading-relaxed">Av. Central de Negocios 1205, Piso 18<br />Lima, Perú</span>
-              </li>
-              <li className="flex items-center gap-4">
-                <Phone size={16} className="text-brand shrink-0" />
-                <span>+51 9580 777 827</span>
-              </li>
-              <li className="flex items-center gap-4">
-                <Mail size={16} className="text-brand shrink-0" />
-                <span>ejecutivo@noticias24h.pe</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-brand mb-8">Suscripción Ejecutiva</h4>
-            <p className="text-gray-500 text-xs italic mb-8">
-              Reciba nuestro boletín matutino con los hechos que mueven el mundo.
-            </p>
-            <div className="flex flex-col gap-4">
-              <SubscriptionForm variant="footer" />
-            </div>
-          </div>
-        </motion.div>
-
-        <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="text-[9px] font-black uppercase tracking-[0.3em] text-gray-500 text-center md:text-left">
-            © 2025 NOTICIAS 24H • PERIODISMO DE ALTURA INDEPENDIENTE
-          </div>
-          <div className="flex gap-10 text-[9px] font-black uppercase tracking-[0.3em] text-gray-400">
-            <AppLink to="/terminos" className="hover:text-brand transition-colors">Términos Legales</AppLink>
-            <AppLink to="/privacidad" className="hover:text-brand transition-colors">Privacidad</AppLink>
-            <AppLink to="/calidad" className="hover:text-brand transition-colors">Política de Calidad</AppLink>
+      {/* Franja inferior legal */}
+      <div className="bg-brand-dark">
+        <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span className="text-[9px] font-black uppercase tracking-[0.25em] text-white/50">
+            © {new Date().getFullYear()} NOTICIAS 24H. Todos los derechos reservados.
+          </span>
+          <div className="flex items-center gap-5 text-[9px] font-black uppercase tracking-[0.25em] text-white/60">
+            <AppLink to="/privacidad" className="hover:text-executive-gold transition-colors">Política de Privacidad</AppLink>
+            <AppLink to="/terminos" className="hover:text-executive-gold transition-colors">Términos y Condiciones</AppLink>
           </div>
         </div>
       </div>

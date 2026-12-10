@@ -5,17 +5,17 @@ export default {
     extend: {
       colors: {
         brand: {
-          light: '#fdeae7',
-          DEFAULT: '#cc0000', // CNN Red / More formal
-          dark: '#990000',
+          light: '#fdeaea',
+          DEFAULT: '#A80008', // Rojo institucional
+          dark: '#850006',
         },
         accent: {
           light: '#f8f9fa',
-          DEFAULT: '#1a1a1a', // Rich Charcoal
+          DEFAULT: '#171717', // Negro tinta
           dark: '#0a0a0a',
         },
         executive: {
-          gold: '#c5a059', // Subtle executive accent
+          gold: '#F28C00', // Naranja acento
           slate: '#334155',
         }
       },

@@ -5,6 +5,7 @@ import { Settings } from 'lucide-react';
 
 import Header from '../components/Header';
 import FeaturedNews from '../components/FeaturedNews';
+import CategoryShowcase from '../components/CategoryShowcase';
 import NewsGrid from '../components/NewsGrid';
 import PodcastSection from '../components/PodcastSection';
 import SportsSection from '../components/SportsSection';
@@ -40,7 +41,10 @@ export default function HomeShell() {
       </div>
 
       <FeaturedNews />
+      <CategoryShowcase />
+
       <NewsGrid />
+
       <PodcastSection />
       <SportsSection />
       <HighlightSection />
@@ -55,4 +59,3 @@ export default function HomeShell() {
     </div>
   );
 }
-

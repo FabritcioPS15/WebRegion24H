@@ -3,7 +3,7 @@ import DOMPurify from 'isomorphic-dompurify';
 
 import Header from './Header';
 import Footer from './Footer';
-import SubscriptionForm from './SubscriptionForm';
+import NewsletterCard from './NewsletterCard';
 import ArticleActions from './ArticleActions';
 
 type Article = {
@@ -220,16 +220,7 @@ export default function ArticleDetailServer({
               </div>
             )}
 
-            <div className="mt-20 p-10 bg-accent text-white border border-white/10 relative overflow-hidden group">
-              <div className="relative z-10">
-                <h3 className="text-2xl font-serif font-black mb-4">¿Te gustó lo que leíste?</h3>
-                <p className="text-gray-400 text-sm mb-8 max-w-md">
-                  Suscríbete a nuestro boletín diario y recibe las noticias más importantes de la región directamente en tu correo.
-                </p>
-                <SubscriptionForm variant="article" className="max-w-md" />
-              </div>
-              <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-brand/10 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-1000" />
-            </div>
+            <NewsletterCard />
           </article>
 
           <aside className="lg:col-span-4 flex flex-col gap-12">
