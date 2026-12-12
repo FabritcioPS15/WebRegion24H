@@ -1,10 +1,11 @@
 'use client';
 
-import { Search, Menu, Youtube, Facebook, Twitter, X, Home, Tv, ChevronDown } from 'lucide-react';
+import { Search, Menu, Youtube, Facebook, X, Home, Tv, ChevronDown } from 'lucide-react';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import AppLink from './AppLink';
+import XIcon from './XIcon';
 import { useNews } from '../context/NewsContext';
 
 // Opciones del navbar. `filter` es la categoría real en news.category
@@ -510,7 +511,7 @@ export default function Header() {
                 </div>
 
                 <div className="hidden md:flex items-center gap-2.5">
-                  {[Youtube, Facebook, Twitter].map((Icon, idx) => (
+                  {[Youtube, Facebook, XIcon].map((Icon, idx) => (
                     <a
                       key={idx}
                       href="#"
@@ -807,7 +808,7 @@ export default function Header() {
                         {currentDate}
                       </span>
                       <div className="flex items-center gap-2 shrink-0">
-                        {[Youtube, Facebook, Twitter].map((Icon, idx) => (
+                        {[Youtube, Facebook, XIcon].map((Icon, idx) => (
                           <a
                             key={idx}
                             href="#"

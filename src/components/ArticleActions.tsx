@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Bookmark, Facebook, Link2, Twitter } from 'lucide-react';
+import { Bookmark, Facebook, Link2 } from 'lucide-react';
+import XIcon from './XIcon';
 
 export default function ArticleActions({
   articleId,
@@ -85,7 +86,7 @@ export default function ArticleActions({
         onClick={handleShare}
         title="Compartir en X"
       >
-        <Twitter size={18} />
+        <XIcon size={18} />
       </button>
       <button
         type="button"

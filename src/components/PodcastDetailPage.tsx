@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Play, Calendar, Clock, ChevronRight, Home, Share2, Facebook, Twitter, Link2, Mic2 } from 'lucide-react';
+import { Play, Calendar, Clock, ChevronRight, Home, Share2, Facebook, Link2, Mic2 } from 'lucide-react';
+import XIcon from './XIcon';
 import Header from './Header';
 import Footer from './Footer';
 import OptimizedImage from './OptimizedImage';
@@ -106,7 +107,7 @@ export default function PodcastDetailPage() {
                                 <div className="ml-auto flex items-center gap-4">
                                     <Share2 size={16} className="text-gray-400" />
                                     <Facebook size={18} className="cursor-pointer hover:text-brand transition-colors" />
-                                    <Twitter size={18} className="cursor-pointer hover:text-brand transition-colors" />
+                                    <XIcon size={18} className="cursor-pointer hover:text-brand transition-colors" />
                                     <Link2 size={18} className="cursor-pointer hover:text-brand transition-colors" />
                                 </div>
                             </div>

@@ -1,13 +1,14 @@
 'use client';
 
-import { Youtube, Facebook, Instagram, Twitter } from 'lucide-react';
+import { Youtube, Facebook, Instagram } from 'lucide-react';
 import AppLink from './AppLink';
+import XIcon from './XIcon';
 
 const SOCIALS = [
   { Icon: Facebook, label: 'Facebook' },
   { Icon: Youtube, label: 'YouTube' },
   { Icon: Instagram, label: 'Instagram' },
-  { Icon: Twitter, label: 'X' },
+  { Icon: XIcon, label: 'X' },
 ];
 
 export default function Footer() {

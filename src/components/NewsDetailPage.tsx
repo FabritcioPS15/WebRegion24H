@@ -4,7 +4,8 @@ import { useParams } from 'react-router-dom';
 import AppLink from './AppLink';
 import { useEffect } from 'react';
 import { useNews } from '../context/NewsContext';
-import { Clock, Calendar, Share2, ArrowLeft, ChevronRight, Facebook, Twitter, Link2 } from 'lucide-react';
+import { Clock, Calendar, Share2, ArrowLeft, ChevronRight, Facebook, Link2 } from 'lucide-react';
+import XIcon from './XIcon';
 import { NewsArticle } from '../types/news';
 import Header from './Header';
 import Footer from './Footer';
@@ -185,7 +186,7 @@ export default function NewsDetailPage({ previewArticle, articleId: propArticleI
                                         className="cursor-pointer hover:text-brand"
                                         onClick={handleShare}
                                     />
-                                    <Twitter
+                                    <XIcon
                                         size={18}
                                         className="cursor-pointer hover:text-brand"
                                         onClick={handleShare}
