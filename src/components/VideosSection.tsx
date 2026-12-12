@@ -13,7 +13,7 @@ export default function VideosSection() {
   const [startIndex, setStartIndex] = useState(0);
 
   const nextVideos = () => {
-    if (startIndex + 3 < videos.length) {
+    if (startIndex + 1 < videos.length) {
       setStartIndex(prev => prev + 1);
     }
   };
@@ -24,7 +24,7 @@ export default function VideosSection() {
     }
   };
 
-  const visibleVideos = videos.slice(startIndex, startIndex + 3);
+  const currentVideo = videos[Math.min(startIndex, Math.max(videos.length - 1, 0))];
 
   if (isLoading) {
     return (
@@ -34,17 +34,13 @@ export default function VideosSection() {
             <Skeleton className="h-6 w-48" />
             <div className="flex-1 h-[1px] bg-gray-100"></div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="border-b border-gray-50 pb-8">
-                <Skeleton className="h-64 mb-8" />
-                <div className="space-y-4">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-8 w-full" />
-                  <Skeleton className="h-4 w-3/4" />
-                </div>
-              </div>
-            ))}
+          <div className="max-w-3xl mx-auto border-b border-gray-50 pb-8">
+            <Skeleton className="h-64 mb-8" />
+            <div className="space-y-4">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
           </div>
         </div>
       </section>
@@ -59,47 +55,24 @@ export default function VideosSection() {
         <section className="bg-white py-16 border-t border-gray-100">
       <div className="max-w-7xl mx-auto px-6">
                 <div className="flex items-center gap-6 mb-12">
-          <h2 className="text-sm font-black text-accent uppercase tracking-[0.5em] border-l-4 border-brand pl-6">Producción Audiovisual</h2>
+          <h2 className="text-sm font-black text-accent uppercase tracking-[0.3em] sm:tracking-[0.5em] border-l-4 border-brand pl-4 sm:pl-6 py-1">Producción Audiovisual</h2>
           <div className="flex-1 h-[1px] bg-gray-100"></div>
-          <div className="flex items-center gap-3">
-            <Link href="/videos" className="text-xs font-black text-brand uppercase tracking-widest hover:text-accent transition-colors flex items-center gap-2 group mr-4">
-              Ver todos
-              <Play className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-            </Link>
-            {videos.length > 3 && (
-              <div className="flex gap-2">
-                <button 
-                  onClick={prevVideos} 
-                  disabled={startIndex === 0}
-                  className={`p-2 border ${startIndex === 0 ? 'border-gray-100 text-gray-300' : 'border-accent text-accent hover:bg-brand hover:text-white hover:border-brand'} transition-all`}
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button 
-                  onClick={nextVideos} 
-                  disabled={startIndex + 3 >= videos.length}
-                  className={`p-2 border ${startIndex + 3 >= videos.length ? 'border-gray-100 text-gray-300' : 'border-accent text-accent hover:bg-brand hover:text-white hover:border-brand'} transition-all`}
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            )}
-          </div>
         </div>
 
         <div className="relative overflow-hidden">
           <AnimatePresence mode="wait">
-            <motion.div 
-              key={startIndex}
+            <motion.div
+              key={currentVideo.id}
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
-              className="grid grid-cols-1 md:grid-cols-3 gap-12"
+              className="max-w-3xl mx-auto"
             >
-              {visibleVideos.map((video) => (
+              {(() => {
+                const video = currentVideo;
+                return (
                 <Link
-                  key={video.id}
                   href="/videos"
                   className="block group"
                 >
@@ -134,9 +107,36 @@ export default function VideosSection() {
                     </div>
                   </motion.article>
                 </Link>
-              ))}
+                );
+              })()}
             </motion.div>
           </AnimatePresence>
+        </div>
+
+        {/* Controles del carrusel */}
+        <div className="mt-12 flex items-center justify-between">
+          <Link href="/videos" className="text-xs font-black text-brand uppercase tracking-widest hover:text-accent transition-colors flex items-center gap-2 group">
+            Ver todos
+            <Play className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
+          </Link>
+          {videos.length > 1 && (
+            <div className="flex gap-2">
+              <button
+                onClick={prevVideos}
+                disabled={startIndex === 0}
+                className={`p-2 border ${startIndex === 0 ? 'border-gray-100 text-gray-300' : 'border-accent text-accent hover:bg-brand hover:text-white hover:border-brand'} transition-all`}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                onClick={nextVideos}
+                disabled={startIndex + 1 >= videos.length}
+                className={`p-2 border ${startIndex + 1 >= videos.length ? 'border-gray-100 text-gray-300' : 'border-accent text-accent hover:bg-brand hover:text-white hover:border-brand'} transition-all`}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

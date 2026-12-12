@@ -462,7 +462,18 @@ export default function Header() {
 
               {/* Derecha: buscador + redes */}
               <div className="flex items-center gap-4 shrink-0">
-                {/* Buscador desktop */}
+                {/* Botón de búsqueda móvil (solo en pantallas < sm) */}
+                <button
+                  type="button"
+                  onClick={toggleMobileSearch}
+                  aria-expanded={isSearchOpen}
+                  aria-label="Abrir buscador"
+                  className="sm:hidden flex items-center justify-center w-10 h-10 text-gray-500 hover:text-brand transition-colors"
+                >
+                  {isSearchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+                </button>
+
+                {/* Buscador desktop/tablet */}
                 <div
                   className="relative hidden sm:block"
                   onBlur={(e) => {
@@ -648,37 +659,14 @@ export default function Header() {
               </span>
             </button>
 
+            {/* Botón En Vivo móvil: solo ícono, pegado a la derecha con corte diagonal */}
             <div className="ml-auto flex items-center h-full shrink-0">
-              {/* Buscador solo en móviles pequeños (en sm+ ya aparece arriba) */}
-              <button
-                type="button"
-                className="sm:hidden flex items-center justify-center w-11 h-full text-white hover:bg-white/10 transition-colors"
-                onClick={toggleMobileSearch}
-                aria-expanded={isSearchOpen}
-                aria-label="Abrir buscador"
-              >
-                {isSearchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
-              </button>
-
-              {/* Botón En Vivo móvil con corte diagonal */}
               <AppLink
                 to="/podcasts"
-                className="group/live relative z-10 flex items-center justify-center gap-1.5 w-[122px] pl-5 pr-2.5 h-full overflow-hidden shrink-0"
+                aria-label="En Vivo / Podcasts"
+                className="relative z-10 flex items-center justify-center w-[58px] h-full pl-2 bg-executive-gold hover:bg-[#ff9d1a] transition-colors shrink-0 [clip-path:polygon(14px_0,100%_0,100%_100%,0_100%)]"
               >
-                <span
-                  className="absolute inset-y-0 left-1 w-1.5 bg-executive-gold/60 group-hover/live:bg-[#ff9d1a]/80 transition-colors -skew-x-[20deg] origin-bottom pointer-events-none"
-                  aria-hidden="true"
-                />
-                <span
-                  className="absolute inset-y-0 left-3.5 w-1.5 bg-executive-gold/85 group-hover/live:bg-[#ff9d1a] transition-colors -skew-x-[20deg] origin-bottom pointer-events-none"
-                  aria-hidden="true"
-                />
-                <span
-                  className="absolute inset-y-0 left-[24px] -right-6 bg-executive-gold group-hover/live:bg-[#ff9d1a] transition-colors -skew-x-[20deg] origin-bottom pointer-events-none"
-                  aria-hidden="true"
-                />
-                <Tv className="h-3.5 w-3.5 text-white relative shrink-0" />
-                <span className="relative text-white font-black text-xs tracking-wide whitespace-nowrap">EN VIVO</span>
+                <Tv className="h-4 w-4 text-white" />
               </AppLink>
             </div>
           </div>
