@@ -21,18 +21,18 @@ interface AdminPanelProps {
   isSuperAdmin?: boolean;
 }
 
-const CONTENT_CATEGORIES = [
-  'Nacional', 'Nacionales', 'Internacionales', 'Región', 'Lima',
-  'Gobierno nacional', 'Gobierno regional', 'Municipalidades', 'Congreso y política nacional',
-  'Seguridad', 'Seguridad ciudadana', 'Policiales', 'Accidentes y emergencias',
-  'Economía', 'Economía regional', 'Agricultura y pesca', 'Empresas y comercio', 'Empresarial', 'Empleo y emprendimiento', 'Inversiones y proyectos',
-  'Deportes', 'Fútbol', 'Vóley', 'Básquetbol', 'Otras disciplinas', 'Deporte escolar', 'Deportistas y competencias',
-  'Sociedad', 'Problemática social', 'Organizaciones sociales', 'Servicios públicos', 'Derechos ciudadanos',
-  'Educación', 'Educación básica', 'Educación superior', 'Universidades e institutos', 'Becas y oportunidades',
-  'Salud', 'Salud pública', 'Hospitales y centros de salud', 'Enfermedades y prevención', 'Salud mental y nutrición',
-  'Cultura', 'Historia y patrimonio', 'Literatura y libros', 'Arte y espectáculos', 'Tradiciones y festividades', 'Agenda cultural',
-  'Turismo', 'Destinos turísticos', 'Playas y naturaleza', 'Turismo histórico y arqueológico', 'Gastronomía regional', 'Rutas y experiencias turísticas',
-  'Tecnología', 'Urbanismo', 'Medio Ambiente',
+const CONTENT_CATEGORY_GROUPS: { label: string; options: string[] }[] = [
+  { label: 'Actualidad', options: ['Región', 'Lima', 'Nacional', 'Nacionales', 'Internacionales'] },
+  { label: 'Política', options: ['Política', 'Gobierno nacional', 'Gobierno regional', 'Municipalidades', 'Congreso y política nacional'] },
+  { label: 'Sociedad', options: ['Sociedad', 'Problemática social', 'Organizaciones sociales', 'Servicios públicos', 'Derechos ciudadanos'] },
+  { label: 'Economía', options: ['Economía', 'Economía regional', 'Agricultura y pesca', 'Empresas y comercio', 'Empleo y emprendimiento', 'Inversiones y proyectos'] },
+  { label: 'Seguridad', options: ['Seguridad', 'Seguridad ciudadana', 'Policiales', 'Accidentes y emergencias'] },
+  { label: 'Educación', options: ['Educación', 'Educación básica', 'Educación superior', 'Becas y oportunidades'] },
+  { label: 'Salud', options: ['Salud', 'Salud pública', 'Medicina Alternativa', 'Enfermedades y prevención', 'Salud mental y nutrición'] },
+  { label: 'Cultura', options: ['Cultura', 'Historia y patrimonio', 'Literatura y libros', 'Arte y espectáculos', 'Tradiciones y festividades', 'Agenda cultural'] },
+  { label: 'Deportes', options: ['Deportes', 'Fútbol', 'Vóley', 'Básquetbol', 'Otras disciplinas', 'Deporte escolar', 'Deportistas y competencias'] },
+  { label: 'Turismo', options: ['Turismo', 'Destinos turísticos', 'Playas y naturaleza', 'Turismo histórico y arqueológico', 'Gastronomía regional', 'Rutas y experiencias turísticas'] },
+  { label: 'Otros', options: ['Tecnología', 'Urbanismo', 'Medio Ambiente', 'Empresarial'] },
 ];
 
 // Move Form components outside to prevent unmounting on every AdminPanel re-render
@@ -294,8 +294,12 @@ const NewsForm = ({ article, onSave, onCancel, setActiveDraft }: {
             required
           >
             <option value="">Seleccionar</option>
-            {CONTENT_CATEGORIES.map(cat => (
-              <option key={cat} value={cat}>{cat}</option>
+            {CONTENT_CATEGORY_GROUPS.map(group => (
+              <optgroup key={group.label} label={group.label}>
+                {group.options.map(cat => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>
@@ -780,8 +784,12 @@ const VideoForm = ({ video, onSave, onCancel, setActiveDraft }: {
               required
             >
               <option value="">Seleccionar</option>
-              {CONTENT_CATEGORIES.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
+              {CONTENT_CATEGORY_GROUPS.map(group => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.options.map(cat => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>

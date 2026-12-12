@@ -42,14 +42,6 @@ export default function Footer() {
             <span className="hidden sm:block h-12 w-px bg-white/40 group-hover:bg-executive-gold transition-colors" />
           </AppLink>
 
-          {/* Bloque central: eslogan */}
-          <div className="flex flex-col items-center md:items-start gap-1 order-first md:order-none">
-            <span className="text-xl md:text-2xl font-serif italic text-white tracking-wide">
-              Información continua
-            </span>
-            <span className="block w-16 h-0.5 bg-executive-gold" />
-          </div>
-
           {/* Bloque derecho: web + redes */}
           <div className="flex items-center justify-center md:justify-end gap-5 shrink-0">
             <a

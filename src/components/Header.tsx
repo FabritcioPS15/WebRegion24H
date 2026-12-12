@@ -18,8 +18,7 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Actualidad', filter: 'Todas',
     children: [
       { label: 'Últimas noticias', filter: 'Todas' },
-      { label: 'Región', filter: 'Región' },
-      { label: 'Lima', filter: 'Lima' },
+      { label: 'Región Lima', filter: 'Región Lima' },
       { label: 'Nacional', filter: 'Nacional' },
     ],
   },
@@ -64,7 +63,6 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { label: 'Educación básica', filter: 'Educación básica' },
       { label: 'Educación superior', filter: 'Educación superior' },
-      { label: 'Universidades e institutos', filter: 'Universidades e institutos' },
       { label: 'Becas y oportunidades', filter: 'Becas y oportunidades' },
     ],
   },
@@ -72,7 +70,7 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Salud', filter: 'Salud',
     children: [
       { label: 'Salud pública', filter: 'Salud pública' },
-      { label: 'Hospitales y centros de salud', filter: 'Hospitales y centros de salud' },
+      { label: 'Medicina Alternativa', filter: 'Medicina Alternativa' },
       { label: 'Enfermedades y prevención', filter: 'Enfermedades y prevención' },
       { label: 'Salud mental y nutrición', filter: 'Salud mental y nutrición' },
     ],
@@ -459,13 +457,8 @@ export default function Header() {
                 </div>
               </AppLink>
 
-              {/* Centro: eslogan editorial (desktop) */}
-              <div className="hidden lg:flex flex-col items-start justify-center flex-1 min-w-0 pl-6">
-                <span className="text-lg md:text-xl font-serif italic text-accent">
-                  Información continua
-                </span>
-                <span className="mt-1 block h-0.5 w-12 bg-executive-gold" />
-              </div>
+              {/* Espaciador central (desktop) */}
+              <div className="hidden lg:flex flex-1 min-w-0" aria-hidden="true" />
 
               {/* Derecha: buscador + redes */}
               <div className="flex items-center gap-4 shrink-0">
@@ -841,10 +834,7 @@ export default function Header() {
                   className={`w-auto object-contain ${isScrolled ? 'h-12 sm:h-14' : 'h-16 sm:h-20 md:h-24'}`}
                 />
               </div>
-              <div className="hidden lg:flex flex-col items-start justify-center flex-1 pl-6">
-                <span className="text-lg md:text-xl font-serif italic text-accent">Información continua</span>
-                <span className="mt-1 block h-0.5 w-12 bg-executive-gold" />
-              </div>
+              <div className="hidden lg:flex flex-1 min-w-0" aria-hidden="true" />
               <div className="hidden sm:block w-40 lg:w-56 h-7 bg-gray-100" />
             </div>
           </div>

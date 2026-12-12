@@ -40,13 +40,14 @@ interface NewsContextType {
 const NewsContext = createContext<NewsContextType | undefined>(undefined);
 
 const CATEGORY_GROUPS: Record<string, string[]> = {
+  'region lima': ['región', 'lima'],
   cultura: ['historia y patrimonio', 'literatura y libros', 'arte y espectáculos', 'tradiciones y festividades', 'agenda cultural'],
   deportes: ['fútbol', 'vóley', 'básquetbol', 'otras disciplinas', 'deporte escolar', 'deportistas y competencias'],
-  educacion: ['educación básica', 'educación superior', 'universidades e institutos', 'becas y oportunidades'],
+  educacion: ['educación básica', 'educación superior', 'becas y oportunidades'],
   economia: ['economía regional', 'agricultura y pesca', 'empresas y comercio', 'empleo y emprendimiento', 'inversiones y proyectos'],
   politica: ['gobierno nacional', 'gobierno regional', 'municipalidades', 'congreso y política nacional'],
   seguridad: ['seguridad ciudadana', 'policiales', 'accidentes y emergencias'],
-  salud: ['salud pública', 'hospitales y centros de salud', 'enfermedades y prevención', 'salud mental y nutrición'],
+  salud: ['salud pública', 'medicina alternativa', 'enfermedades y prevención', 'salud mental y nutrición'],
   sociedad: ['problemática social', 'organizaciones sociales', 'servicios públicos', 'derechos ciudadanos'],
   turismo: ['destinos turísticos', 'playas y naturaleza', 'turismo histórico y arqueológico', 'gastronomía regional', 'rutas y experiencias turísticas'],
 };
