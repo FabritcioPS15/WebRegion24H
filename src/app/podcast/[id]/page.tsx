@@ -128,7 +128,7 @@ export default async function PodcastPage({ params }: { params: Promise<Params> 
         name: 'NOTICIAS 24H',
         logo: {
           '@type': 'ImageObject',
-          url: `${siteUrl}/android-chrome-512x512.png`,
+          url: `${siteUrl}/Logo_NoticiasRegion_Horizontal.png`,
         },
       },
       inLanguage: 'es-PE',

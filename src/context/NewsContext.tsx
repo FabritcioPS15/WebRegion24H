@@ -39,6 +39,45 @@ interface NewsContextType {
 
 const NewsContext = createContext<NewsContextType | undefined>(undefined);
 
+const CATEGORY_GROUPS: Record<string, string[]> = {
+  cultura: ['historia y patrimonio', 'literatura y libros', 'arte y espectáculos', 'tradiciones y festividades', 'agenda cultural'],
+  deportes: ['fútbol', 'vóley', 'básquetbol', 'otras disciplinas', 'deporte escolar', 'deportistas y competencias'],
+  educacion: ['educación básica', 'educación superior', 'universidades e institutos', 'becas y oportunidades'],
+  economia: ['economía regional', 'agricultura y pesca', 'empresas y comercio', 'empleo y emprendimiento', 'inversiones y proyectos'],
+  politica: ['gobierno nacional', 'gobierno regional', 'municipalidades', 'congreso y política nacional'],
+  seguridad: ['seguridad ciudadana', 'policiales', 'accidentes y emergencias'],
+  salud: ['salud pública', 'hospitales y centros de salud', 'enfermedades y prevención', 'salud mental y nutrición'],
+  sociedad: ['problemática social', 'organizaciones sociales', 'servicios públicos', 'derechos ciudadanos'],
+  turismo: ['destinos turísticos', 'playas y naturaleza', 'turismo histórico y arqueológico', 'gastronomía regional', 'rutas y experiencias turísticas'],
+};
+
+const CATEGORY_ALIASES: Record<string, string[]> = {
+  'nacional': ['nacionales'],
+  'empresas y comercio': ['empresarial'],
+};
+
+const normalizeCategory = (category: string | undefined) =>
+  category?.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') || '';
+
+const categoryEquals = (articleCategory: string, candidate: string) => {
+  const article = normalizeCategory(articleCategory);
+  const normalizedCandidate = normalizeCategory(candidate);
+  if (!article || !normalizedCandidate) return false;
+  if (article === normalizedCandidate) return true;
+  return (CATEGORY_ALIASES[normalizedCandidate] || []).some((alias) => article === normalizeCategory(alias));
+};
+
+export function matchesCategoryFilter(articleCategory: string | undefined, selectedCategory: string) {
+  if (selectedCategory === 'Todas' || selectedCategory === 'Más') return true;
+
+  const article = normalizeCategory(articleCategory);
+  const selected = normalizeCategory(selectedCategory);
+  if (!article) return false;
+
+  if (categoryEquals(article, selected)) return true;
+  return (CATEGORY_GROUPS[selected] || []).some((child) => categoryEquals(article, child));
+}
+
 export function NewsProvider({ children, initialData }: { children: ReactNode; initialData?: SiteContent }) {
   const [news, setNews] = useState<NewsArticle[]>(initialData?.news ?? []);
   const [podcasts, setPodcasts] = useState<Podcast[]>(initialData?.podcasts ?? []);
@@ -293,9 +332,7 @@ export function NewsProvider({ children, initialData }: { children: ReactNode; i
     : news.filter(n => n.status === 'published' || n.status === 'publicado' || !n.status))
     .filter(n => {
       // Improved category matching
-      const matchesCategory = selectedCategory === 'Todas' ||
-        selectedCategory === 'Más' ||
-        n.category?.toLowerCase() === selectedCategory?.toLowerCase();
+      const matchesCategory = matchesCategoryFilter(n.category, selectedCategory);
 
       const searchTerms = searchQuery.toLowerCase().trim();
       const matchesSearch = !searchTerms ||
@@ -328,10 +365,11 @@ export function NewsProvider({ children, initialData }: { children: ReactNode; i
       : [{ ...activeDraft, id: 'new_draft_id' }, ...videos]) as Video[]
     : videos.filter(v => v.status === 'published' || v.status === 'publicado' || !v.status))
     .filter(v => {
+      const matchesCategory = matchesCategoryFilter(v.category, selectedCategory);
       const matchesSearch = !searchQuery ||
         v.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         v.description.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesSearch;
+      return matchesCategory && matchesSearch;
     });
 
   const effectiveChangedIds = new Set(changedIds);

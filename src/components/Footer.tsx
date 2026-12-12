@@ -33,9 +33,11 @@ export default function Footer() {
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center gap-5 shrink-0 group"
           >
-            <h3 className="text-2xl md:text-4xl font-serif font-black tracking-tight leading-none text-white">
-              NOTICIAS <span className="text-executive-gold">24H</span>
-            </h3>
+            <img
+              src="/Logo_NoticiasRegion_Horizontal.png"
+              alt="Noticias 24H"
+              className="h-16 md:h-20 w-auto max-w-[280px] object-contain brightness-0 invert"
+            />
             <span className="hidden sm:block h-12 w-px bg-white/40 group-hover:bg-executive-gold transition-colors" />
           </AppLink>
 

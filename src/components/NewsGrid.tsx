@@ -1,6 +1,6 @@
 'use client';
 
-import { useNews } from '../context/NewsContext';
+import { matchesCategoryFilter, useNews } from '../context/NewsContext';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import OptimizedImage from './OptimizedImage';
@@ -40,11 +40,7 @@ export default function NewsGrid() {
     // Since 'news' (from displayNews) is already filtered by category in the context,
     // we only need to filter out featured/breaking articles for the grid.
     // We add an extra safety check for category just in case.
-    const articleCategory = article.category?.toLowerCase();
-    const currentCategory = selectedCategory?.toLowerCase();
-
-    if (selectedCategory === 'Todas' || selectedCategory === 'Más') return isRegular;
-    return isRegular && articleCategory === currentCategory;
+    return isRegular && matchesCategoryFilter(article.category, selectedCategory);
   }).slice(0, 8);
 
   const hrefFor = (a: { id: string; slug?: string }) => `/articulo/${a.slug || a.id}`;

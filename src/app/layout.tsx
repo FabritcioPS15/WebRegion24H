@@ -41,6 +41,7 @@ export const metadata: Metadata = {
   authors: [{ name: 'NOTICIAS 24H', url: siteUrl }],
   publisher: 'NOTICIAS 24H',
   category: 'news',
+  manifest: '/site.webmanifest',
   robots: {
     index: true,
     follow: true,
@@ -64,10 +65,10 @@ export const metadata: Metadata = {
     locale: 'es_PE',
     images: [
       {
-        url: `${siteUrl}/android-chrome-512x512.png`,
-        width: 512,
-        height: 512,
-        alt: 'NOTICIAS 24H',
+        url: `${siteUrl}/Logo_NoticiasRegion_Horizontal.png`,
+        width: 2135,
+        height: 736,
+        alt: 'Noticias 24H',
       },
     ],
   },
@@ -76,24 +77,17 @@ export const metadata: Metadata = {
     title: 'NOTICIAS 24H | Periodismo Independiente',
     description:
       'Noticias, podcasts y videos con foco regional. Cobertura de última hora, economía, deportes y cultura.',
-    images: [`${siteUrl}/android-chrome-512x512.png`],
+    images: [`${siteUrl}/Logo_NoticiasRegion_Horizontal.png`],
   },
   icons: {
-    // primary icon (used by most browsers)
     icon: [
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      // SVG version for modern browsers (keeps it sharp at any size)
-      { url: '/favicon.svg', type: 'image/svg+xml' }
+      { url: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
     ],
-    // legacy shortcut icon for some older versions of IE/Edge
     shortcut: '/favicon.ico',
-    // Apple touch (iOS) icon
     apple: '/apple-touch-icon.png',
-    // mask-icon for Safari pinned tabs (uses monochrome version)
-    other: [
-      { rel: 'mask-icon', url: '/favicon.svg', color: '#000000' }
-    ]
   },
 };
 
@@ -107,7 +101,7 @@ const jsonLd = {
       url: siteUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${siteUrl}/android-chrome-512x512.png`,
+        url: `${siteUrl}/Logo_NoticiasRegion_Horizontal.png`,
       },
       sameAs: [],
     },

@@ -16,75 +16,95 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: 'Actualidad', filter: 'Todas',
     children: [
-      { label: 'Nacionales', filter: 'Nacionales' },
-      { label: 'Internacionales', filter: 'Internacionales' },
-      { label: 'Economía', filter: 'Economía' },
-      { label: 'Deportes', filter: 'Deportes' },
+      { label: 'Últimas noticias', filter: 'Todas' },
       { label: 'Región', filter: 'Región' },
+      { label: 'Lima', filter: 'Lima' },
+      { label: 'Nacional', filter: 'Nacional' },
     ],
   },
   {
-    label: 'Política', filter: 'Nacionales',
+    label: 'Política', filter: 'Política',
     children: [
-      { label: 'Nacionales', filter: 'Nacionales' },
-      { label: 'Región', filter: 'Región' },
+      { label: 'Gobierno nacional', filter: 'Gobierno nacional' },
+      { label: 'Gobierno regional', filter: 'Gobierno regional' },
+      { label: 'Municipalidades', filter: 'Municipalidades' },
+      { label: 'Congreso y política nacional', filter: 'Congreso y política nacional' },
     ],
   },
   {
-    label: 'Sociedad', filter: 'Región',
+    label: 'Sociedad', filter: 'Sociedad',
     children: [
-      { label: 'Región', filter: 'Región' },
-      { label: 'Educación', filter: 'Educación' },
-      { label: 'Salud', filter: 'Salud' },
+      { label: 'Problemática social', filter: 'Problemática social' },
+      { label: 'Organizaciones sociales', filter: 'Organizaciones sociales' },
+      { label: 'Servicios públicos', filter: 'Servicios públicos' },
+      { label: 'Derechos ciudadanos', filter: 'Derechos ciudadanos' },
     ],
   },
   {
     label: 'Economía', filter: 'Economía',
     children: [
-      { label: 'Economía', filter: 'Economía' },
-      { label: 'Empresarial', filter: 'Empresarial' },
+      { label: 'Economía regional', filter: 'Economía regional' },
+      { label: 'Agricultura y pesca', filter: 'Agricultura y pesca' },
+      { label: 'Empresas y comercio', filter: 'Empresas y comercio' },
+      { label: 'Empleo y emprendimiento', filter: 'Empleo y emprendimiento' },
+      { label: 'Inversiones y proyectos', filter: 'Inversiones y proyectos' },
     ],
   },
   {
-    label: 'Seguridad', filter: 'Nacionales',
+    label: 'Seguridad', filter: 'Seguridad',
     children: [
-      { label: 'Nacionales', filter: 'Nacionales' },
-      { label: 'Región', filter: 'Región' },
+      { label: 'Seguridad ciudadana', filter: 'Seguridad ciudadana' },
+      { label: 'Policiales', filter: 'Policiales' },
+      { label: 'Accidentes y emergencias', filter: 'Accidentes y emergencias' },
     ],
   },
   {
     label: 'Educación', filter: 'Educación',
     children: [
-      { label: 'Educación', filter: 'Educación' },
-      { label: 'Tecnología', filter: 'Tecnología' },
+      { label: 'Educación básica', filter: 'Educación básica' },
+      { label: 'Educación superior', filter: 'Educación superior' },
+      { label: 'Universidades e institutos', filter: 'Universidades e institutos' },
+      { label: 'Becas y oportunidades', filter: 'Becas y oportunidades' },
     ],
   },
   {
     label: 'Salud', filter: 'Salud',
     children: [
-      { label: 'Salud', filter: 'Salud' },
-      { label: 'Ciencia y Tecnología', filter: 'Tecnología' },
+      { label: 'Salud pública', filter: 'Salud pública' },
+      { label: 'Hospitales y centros de salud', filter: 'Hospitales y centros de salud' },
+      { label: 'Enfermedades y prevención', filter: 'Enfermedades y prevención' },
+      { label: 'Salud mental y nutrición', filter: 'Salud mental y nutrición' },
     ],
   },
   {
     label: 'Cultura', filter: 'Cultura',
     children: [
-      { label: 'Cultura', filter: 'Cultura' },
-      { label: 'Tecnología', filter: 'Tecnología' },
+      { label: 'Historia y patrimonio', filter: 'Historia y patrimonio' },
+      { label: 'Literatura y libros', filter: 'Literatura y libros' },
+      { label: 'Arte y espectáculos', filter: 'Arte y espectáculos' },
+      { label: 'Tradiciones y festividades', filter: 'Tradiciones y festividades' },
+      { label: 'Agenda cultural', filter: 'Agenda cultural' },
     ],
   },
   {
     label: 'Deportes', filter: 'Deportes',
     children: [
-      { label: 'Deportes', filter: 'Deportes' },
-      { label: 'Región', filter: 'Región' },
+      { label: 'Fútbol', filter: 'Fútbol' },
+      { label: 'Vóley', filter: 'Vóley' },
+      { label: 'Básquetbol', filter: 'Básquetbol' },
+      { label: 'Otras disciplinas', filter: 'Otras disciplinas' },
+      { label: 'Deporte escolar', filter: 'Deporte escolar' },
+      { label: 'Deportistas y competencias', filter: 'Deportistas y competencias' },
     ],
   },
   {
-    label: 'Turismo', filter: 'Región',
+    label: 'Turismo', filter: 'Turismo',
     children: [
-      { label: 'Internacionales', filter: 'Internacionales' },
-      { label: 'Región', filter: 'Región' },
+      { label: 'Destinos turísticos', filter: 'Destinos turísticos' },
+      { label: 'Playas y naturaleza', filter: 'Playas y naturaleza' },
+      { label: 'Turismo histórico y arqueológico', filter: 'Turismo histórico y arqueológico' },
+      { label: 'Gastronomía regional', filter: 'Gastronomía regional' },
+      { label: 'Rutas y experiencias turísticas', filter: 'Rutas y experiencias turísticas' },
     ],
   },
 ];
@@ -429,26 +449,21 @@ export default function Header() {
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 className="flex items-center gap-3 shrink-0 group"
               >
-                <div>
-                  <span className={`font-serif font-black text-accent tracking-tight leading-none transition-all duration-300 ${isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
-                    NOTICIAS <span className="text-brand">24H</span>
-                  </span>
-                  {!isScrolled && (
-                    <p className="text-[8px] md:text-[9px] font-black uppercase tracking-[0.3em] text-gray-400 mt-1">
-                      Periodismo Independiente
-                    </p>
-                  )}
+                <div className="flex flex-col">
+                  <img
+                    src="/Logo_NoticiasRegion_Horizontal.png"
+                    alt="Noticias 24H"
+                    className={`w-auto object-contain transition-all duration-300 ${isScrolled ? 'h-12 sm:h-14' : 'h-16 sm:h-20 md:h-24'}`}
+                  />
                 </div>
               </AppLink>
 
-              {/* Centro: fecha y eslogan (desktop) */}
-              <div className="hidden lg:flex flex-col items-center flex-1 min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-400 capitalize truncate">
-                  {currentDate}
+              {/* Centro: eslogan editorial (desktop) */}
+              <div className="hidden lg:flex flex-col items-start justify-center flex-1 min-w-0 pl-6">
+                <span className="text-lg md:text-xl font-serif italic text-accent">
+                  Información continua
                 </span>
-                <span className="text-[9px] font-serif italic text-gray-400">
-                  Fundado para la excelencia informativa
-                </span>
+                <span className="mt-1 block h-0.5 w-12 bg-executive-gold" />
               </div>
 
               {/* Derecha: buscador + redes */}
@@ -817,11 +832,17 @@ export default function Header() {
         <div className="border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-4 md:px-6">
             <div className={`flex items-center justify-between gap-4 transition-all duration-300 ${isScrolled ? 'py-2' : 'py-3 md:py-4'}`}>
-              <span className={`font-serif font-black text-accent tracking-tight leading-none ${isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
-                NOTICIAS <span className="text-brand">24H</span>
-              </span>
-              <div className="hidden lg:flex flex-col items-center flex-1">
-                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">{currentDate}</span>
+              <div className="flex flex-col">
+                <img
+                  src="/Logo_NoticiasRegion_Horizontal.png"
+                  alt=""
+                  aria-hidden="true"
+                  className={`w-auto object-contain ${isScrolled ? 'h-12 sm:h-14' : 'h-16 sm:h-20 md:h-24'}`}
+                />
+              </div>
+              <div className="hidden lg:flex flex-col items-start justify-center flex-1 pl-6">
+                <span className="text-lg md:text-xl font-serif italic text-accent">Información continua</span>
+                <span className="mt-1 block h-0.5 w-12 bg-executive-gold" />
               </div>
               <div className="hidden sm:block w-40 lg:w-56 h-7 bg-gray-100" />
             </div>

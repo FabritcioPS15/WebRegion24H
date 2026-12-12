@@ -2,26 +2,19 @@
 
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { useNews } from '../context/NewsContext';
+import { matchesCategoryFilter, useNews } from '../context/NewsContext';
 import OptimizedImage from './OptimizedImage';
 
-const CATEGORY_TARGETS: { label: string; candidates: string[] }[] = [
-  { label: 'Economía', candidates: ['economía', 'economia'] },
-  { label: 'Deportes', candidates: ['deportes'] },
-  { label: 'Cultura & Región', candidates: ['cultura', 'región', 'region'] },
-  { label: 'Mundo', candidates: ['internacionales', 'nacionales'] },
-];
+const CATEGORY_TARGETS = ['Economía', 'Deportes', 'Cultura', 'Turismo'];
 
 export default function CategoryShowcase() {
   const { displayNews: news, isLoading } = useNews();
 
   if (isLoading || news.length === 0) return null;
 
-  const cards = CATEGORY_TARGETS.map((target) => ({
-    ...target,
-    article: news.find((a) =>
-      target.candidates.includes((a.category || '').toLowerCase())
-    ),
+  const cards = CATEGORY_TARGETS.map((label) => ({
+    label,
+    article: news.find((a) => matchesCategoryFilter(a.category, label)),
   })).filter((c) => c.article);
 
   if (cards.length === 0) return null;

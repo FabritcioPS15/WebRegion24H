@@ -218,7 +218,7 @@ export default async function ArticleByIdPage(
       name: 'NOTICIAS 24H',
       logo: {
         '@type': 'ImageObject',
-        url: `${siteUrl}/android-chrome-512x512.png`,
+        url: `${siteUrl}/Logo_NoticiasRegion_Horizontal.png`,
       },
     },
     mainEntityOfPage: articleUrl,

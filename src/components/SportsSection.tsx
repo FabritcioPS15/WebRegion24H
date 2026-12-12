@@ -3,7 +3,7 @@
 import { Calendar, Trophy } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { useNews } from '../context/NewsContext';
+import { matchesCategoryFilter, useNews } from '../context/NewsContext';
 import OptimizedImage from './OptimizedImage';
 import { Skeleton } from './LoadingSkeleton';
 
@@ -33,7 +33,7 @@ export default function SportsSection() {
     );
   }
 
-  const sportsNews = news.filter(article => article.category?.toLowerCase() === 'deportes').slice(0, 3);
+  const sportsNews = news.filter(article => matchesCategoryFilter(article.category, 'Deportes')).slice(0, 3);
 
   if (sportsNews.length === 0) {
     return null;

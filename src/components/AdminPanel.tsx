@@ -21,6 +21,20 @@ interface AdminPanelProps {
   isSuperAdmin?: boolean;
 }
 
+const CONTENT_CATEGORIES = [
+  'Nacional', 'Nacionales', 'Internacionales', 'Región', 'Lima',
+  'Gobierno nacional', 'Gobierno regional', 'Municipalidades', 'Congreso y política nacional',
+  'Seguridad', 'Seguridad ciudadana', 'Policiales', 'Accidentes y emergencias',
+  'Economía', 'Economía regional', 'Agricultura y pesca', 'Empresas y comercio', 'Empresarial', 'Empleo y emprendimiento', 'Inversiones y proyectos',
+  'Deportes', 'Fútbol', 'Vóley', 'Básquetbol', 'Otras disciplinas', 'Deporte escolar', 'Deportistas y competencias',
+  'Sociedad', 'Problemática social', 'Organizaciones sociales', 'Servicios públicos', 'Derechos ciudadanos',
+  'Educación', 'Educación básica', 'Educación superior', 'Universidades e institutos', 'Becas y oportunidades',
+  'Salud', 'Salud pública', 'Hospitales y centros de salud', 'Enfermedades y prevención', 'Salud mental y nutrición',
+  'Cultura', 'Historia y patrimonio', 'Literatura y libros', 'Arte y espectáculos', 'Tradiciones y festividades', 'Agenda cultural',
+  'Turismo', 'Destinos turísticos', 'Playas y naturaleza', 'Turismo histórico y arqueológico', 'Gastronomía regional', 'Rutas y experiencias turísticas',
+  'Tecnología', 'Urbanismo', 'Medio Ambiente',
+];
+
 // Move Form components outside to prevent unmounting on every AdminPanel re-render
 const NewsForm = ({ article, onSave, onCancel, setActiveDraft }: {
   article?: NewsArticle;
@@ -280,7 +294,7 @@ const NewsForm = ({ article, onSave, onCancel, setActiveDraft }: {
             required
           >
             <option value="">Seleccionar</option>
-            {['Economía', 'Salud', 'Tecnología', 'Urbanismo', 'Medio Ambiente', 'Educación', 'Deportes', 'Internacionales', 'Nacionales', 'Región', 'Empresarial'].map(cat => (
+            {CONTENT_CATEGORIES.map(cat => (
               <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
@@ -766,7 +780,7 @@ const VideoForm = ({ video, onSave, onCancel, setActiveDraft }: {
               required
             >
               <option value="">Seleccionar</option>
-              {['Entrevistas', 'Reportajes', 'Deportes', 'Cultura', 'Tecnología'].map(cat => (
+              {CONTENT_CATEGORIES.map(cat => (
                 <option key={cat} value={cat}>{cat}</option>
               ))}
             </select>
