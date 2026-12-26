@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Menu, Youtube, Facebook, X, Home, Tv, ChevronDown } from 'lucide-react';
+import { Search, Menu, Youtube, Facebook, Linkedin, X, Home, Tv } from 'lucide-react';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -31,7 +31,6 @@ export default function Header() {
   const isHome = pathname === '/';
   const headerRef = useRef<HTMLElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [expandedMobileNav, setExpandedMobileNav] = useState<string | null>(null);
   const [activeNavLabel, setActiveNavLabel] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(!isHome);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -44,7 +43,6 @@ export default function Header() {
   useEffect(() => {
     setMobileMenuOpen(false);
     setIsSearchOpen(false);
-    setExpandedMobileNav(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -237,8 +235,8 @@ export default function Header() {
     return selectedCategory !== 'Todas' && item.filter === selectedCategory;
   };
 
-  const handleCategoryClick = (item: NavChild, parentLabel?: string) => {
-    setActiveNavLabel(parentLabel || item.label);
+  const handleCategoryClick = (item: NavChild) => {
+    setActiveNavLabel(item.label);
     setSelectedCategory(item.filter);
     setMobileMenuOpen(false);
     setIsSearchOpen(false);
@@ -417,7 +415,7 @@ export default function Header() {
                 </div>
 
                 <div className="hidden md:flex items-center gap-2.5">
-                  {[Youtube, Facebook, XIcon].map((Icon, idx) => (
+                  {[Youtube, Facebook, Linkedin, XIcon].map((Icon, idx) => (
                     <a
                       key={idx}
                       href="#"
@@ -465,37 +463,15 @@ export default function Header() {
           {/* Categorías (desktop/tablet) */}
           <ul className="hidden lg:flex flex-1 items-stretch justify-around h-full min-w-0">
             {NAV_ITEMS.map((item) => (
-              <li key={item.label} className="group/nav relative shrink-0 flex h-full">
+              <li key={item.label} className="relative shrink-0 flex h-full">
                 <button
                   onClick={() => handleCategoryClick(item)}
                   className={navLinkClass(isNavActive(item))}
                   aria-pressed={isNavActive(item)}
-                  aria-haspopup="true"
                 >
-                  <span className="flex items-center gap-1">
-                    {item.label}
-                    <ChevronDown className="h-3 w-3 opacity-60 group-hover:rotate-180 group-hover/nav:rotate-180 transition-transform duration-300" />
-                  </span>
+                  {item.label}
                   {navIndicator(isNavActive(item))}
                 </button>
-
-                {/* Dropdown de subcategorías */}
-                <ul className="absolute top-full left-1/2 -translate-x-1/2 min-w-[190px] bg-white border border-gray-200 shadow-xl py-1 z-50 opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible group-focus-within/nav:opacity-100 group-focus-within/nav:visible transition-all duration-200">
-                  {item.children.map((child) => (
-                    <li key={child.label}>
-                      <button
-                        onClick={() => handleCategoryClick(child, item.label)}
-                        className={`w-full text-left px-4 py-2.5 text-xs font-bold transition-colors ${
-                          selectedCategory === child.filter
-                            ? 'text-brand bg-brand-light'
-                            : 'text-gray-700 hover:bg-gray-100 hover:text-brand'
-                        }`}
-                      >
-                        {child.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
               </li>
             ))}
           </ul>
@@ -626,54 +602,19 @@ export default function Header() {
                         Inicio / Todas las noticias
                       </AppLink>
                     </li>
-                    {NAV_ITEMS.map((item) => {
-                      const isExpanded = expandedMobileNav === item.label;
-                      return (
-                        <li key={item.label} className="border-b border-white/10">
-                          <div className="flex items-center">
-                            <button
-                              type="button"
-                              onClick={() => handleCategoryClick(item)}
-                              className={`flex-1 text-left py-3 text-sm font-bold ${
-                                isNavActive(item) ? 'text-executive-gold' : 'text-white'
-                              }`}
-                            >
-                              {item.label}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setExpandedMobileNav(isExpanded ? null : item.label)}
-                              aria-expanded={isExpanded}
-                              aria-label={`Mostrar subsecciones de ${item.label}`}
-                              className="p-2.5 text-white/70 hover:text-white transition-colors"
-                            >
-                              <ChevronDown
-                                className={`h-4 w-4 transition-transform duration-200 ${
-                                  isExpanded ? 'rotate-180 text-executive-gold' : ''
-                                }`}
-                              />
-                            </button>
-                          </div>
-                          {isExpanded && (
-                            <ul className="bg-black/20 mb-2 border-l-2 border-executive-gold/60 ml-2">
-                              {item.children.map((child) => (
-                                <li key={child.label}>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCategoryClick(child, item.label)}
-                                    className={`w-full text-left py-2.5 pl-4 text-xs font-semibold border-b border-white/5 last:border-b-0 ${
-                                      selectedCategory === child.filter ? 'text-executive-gold' : 'text-white/75 hover:text-white'
-                                    }`}
-                                  >
-                                    {child.label}
-                                  </button>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </li>
-                      );
-                    })}
+                    {NAV_ITEMS.map((item) => (
+                      <li key={item.label} className="border-b border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => handleCategoryClick(item)}
+                          className={`w-full text-left py-3 text-sm font-bold ${
+                            isNavActive(item) ? 'text-executive-gold' : 'text-white'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      </li>
+                    ))}
                   </ul>
 
                   {/* Pie del menú móvil: fecha y redes sociales */}
@@ -691,7 +632,7 @@ export default function Header() {
                         {currentDate}
                       </span>
                       <div className="flex items-center gap-2 shrink-0">
-                        {[Youtube, Facebook, XIcon].map((Icon, idx) => (
+                        {[Youtube, Facebook, Linkedin, XIcon].map((Icon, idx) => (
                           <a
                             key={idx}
                             href="#"
