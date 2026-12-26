@@ -12,7 +12,7 @@ import NewsGrid from './NewsGrid';
 import PodcastSection from './PodcastSection';
 import SportsSection from './SportsSection';
 import HighlightSection from './HighlightSection';
-import VideosSection from './VideosSection';
+import AdsSection from './AdsSection';
 import Footer from './Footer';
 import NewsDetailPage from './NewsDetailPage';
 
@@ -1068,7 +1068,7 @@ export default function AdminPanel({ onBack, isSuperAdmin = false }: AdminPanelP
                   <PodcastSection />
                   <SportsSection />
                   <HighlightSection />
-                  <VideosSection />
+                  <AdsSection />
                   <Footer />
                 </>
               )}

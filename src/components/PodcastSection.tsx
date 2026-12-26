@@ -10,8 +10,15 @@ import { Skeleton } from './LoadingSkeleton';
 import { getPodcastPath } from '../lib/podcastPath';
 
 export default function PodcastSection() {
-  const { displayPodcasts: podcasts, changedIds, isPreviewMode, isLoading } = useNews();
+  const { displayPodcasts: podcasts, changedIds, isPreviewMode, isLoading, selectedCategory } = useNews();
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Los podcasts no tienen categoría: se ocultan cuando el navbar filtra
+  // por una categoría específica (siguen visibles en "Todas" y al buscar).
+  const isCategoryFiltered = selectedCategory !== 'Todas' && selectedCategory !== 'Más';
+  if (isCategoryFiltered) {
+    return null;
+  }
 
   if (isLoading) {
     return (

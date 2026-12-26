@@ -10,7 +10,7 @@ import NewsGrid from '../components/NewsGrid';
 import PodcastSection from '../components/PodcastSection';
 import SportsSection from '../components/SportsSection';
 import HighlightSection from '../components/HighlightSection';
-import VideosSection from '../components/VideosSection';
+import AdsSection from '../components/AdsSection';
 import Footer from '../components/Footer';
 import AuthModal from '../components/AuthModal';
 
@@ -48,7 +48,7 @@ export default function HomeShell() {
       <PodcastSection />
       <SportsSection />
       <HighlightSection />
-      <VideosSection />
+      <AdsSection />
       <Footer />
 
       <AuthModal

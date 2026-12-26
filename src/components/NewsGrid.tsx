@@ -3,12 +3,13 @@
 import { matchesCategoryFilter, useNews } from '../context/NewsContext';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { FolderOpen, SearchX } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
 import MostRead from './MostRead';
 import { Skeleton } from './LoadingSkeleton';
 
 export default function NewsGrid() {
-  const { displayNews: news, selectedCategory, changedIds, isPreviewMode, isLoading } = useNews();
+  const { displayNews: news, news: allArticles, selectedCategory, searchQuery, changedIds, isPreviewMode, isLoading } = useNews();
 
   if (isLoading) {
     return (
@@ -33,7 +34,13 @@ export default function NewsGrid() {
     );
   }
 
-  if (news.length === 0) return null;
+  const hasPublishedArticles =
+    isPreviewMode ||
+    allArticles.some(
+      (a) => !a.status || a.status === 'published' || a.status === 'publicado'
+    );
+
+  if (!hasPublishedArticles) return null;
 
   const filteredNews = news.filter(article => {
     const isRegular = !article.featured && !article.breaking;
@@ -45,6 +52,8 @@ export default function NewsGrid() {
 
   const hrefFor = (a: { id: string; slug?: string }) => `/articulo/${a.slug || a.id}`;
 
+  const hasActiveSearch = searchQuery.trim().length > 0;
+
   return (
     <section className="max-w-7xl mx-auto px-4 py-12 border-t border-gray-100">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -54,6 +63,31 @@ export default function NewsGrid() {
             <div className="flex-1 h-[1px] bg-gray-100"></div>
           </div>
 
+          {news.length === 0 ? (
+            <div className="border border-dashed border-gray-200 py-20 px-6 text-center">
+              {hasActiveSearch ? (
+                <>
+                  <SearchX className="h-8 w-8 text-gray-300 mx-auto mb-4" />
+                  <p className="font-serif font-black text-accent text-lg mb-2">Sin resultados</p>
+                  <p className="text-gray-400 text-sm font-serif italic">
+                    No se encontraron noticias para &quot;{searchQuery}&quot;.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <FolderOpen className="h-8 w-8 text-gray-300 mx-auto mb-4" />
+                  <p className="font-serif font-black text-accent text-lg mb-2">Categoría sin contenido</p>
+                  <p className="text-gray-400 text-sm font-serif italic">
+                    Aún no hemos agregado artículos con este tipo de clasificación o categoría.
+                  </p>
+                </>
+              )}
+            </div>
+          ) : filteredNews.length === 0 ? (
+            <p className="text-gray-400 text-sm font-serif italic py-10 text-center border border-dashed border-gray-200">
+              Los artículos de esta categoría se muestran en las secciones destacadas.
+            </p>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-x-8 md:gap-y-16">
             {filteredNews.map((article, index) => (
           <Link href={hrefFor(article)} key={article.id} className="block group">
@@ -88,6 +122,7 @@ export default function NewsGrid() {
           </Link>
             ))}
           </div>
+          )}
         </div>
 
         <div className="lg:col-span-4">
